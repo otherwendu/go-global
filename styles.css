@@ -618,3 +618,32 @@ button,.pill,.task,.step,.ghost,.month>header{transition:transform .16s cubic-be
 #docSum .kpi{min-width:0;overflow:hidden}#docSum .kpi .k{font-size:1.1rem}
 [data-look="hivis"] .mhead .mprog .bar i{background:#ffd400!important}
 [data-look="board"] .mhead .mprog .bar i{background:linear-gradient(90deg,#ff7a1a,#ffb000)!important}
+
+/* ===== 28.12 · обратный отсчёт вместо билета ===== */
+.hero-inner .cd{pointer-events:auto}
+.cd{margin-top:22px;max-width:560px;color:#fff;font-variant-numeric:tabular-nums}
+.cd-top{display:flex;align-items:flex-end;gap:14px}
+.cd-num{display:flex;gap:5px;font:700 4.2rem/1.05 var(--serif);color:var(--fx)}
+.cd-num i{font-style:normal;position:relative;display:inline-block;min-width:.72em;padding:4px 3px;text-align:center;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.35)}
+.cd-num i::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}
+.cd-t{padding-bottom:6px;font-size:.84rem;line-height:1.35;color:rgba(255,255,255,.82);min-width:0}
+.cd-t b{display:block;color:#fff;font-size:1rem}
+.cd-chg{position:relative;display:inline-block;margin-top:7px;font-size:.7rem;font-weight:700;padding:6px 11px;border-radius:99px;border:1px solid var(--fx);color:var(--fx);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cd-chg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none;background:transparent;color:transparent;cursor:pointer;z-index:2}
+.cd-chg input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.cd-track{position:relative;height:28px;margin:16px 4px 4px;cursor:pointer}
+.cd-track::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.32) 0 5px,transparent 5px 10px)}
+.cd-track i{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--fx);box-shadow:0 0 12px var(--fx);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.cd-track svg{position:absolute;top:2px;width:24px;height:24px;margin-left:-12px;fill:var(--fx);transform:rotate(90deg);filter:drop-shadow(0 0 6px var(--fx));transition:left 1.4s cubic-bezier(.2,.8,.2,1);animation:cdbob 2.6s ease-in-out infinite}
+@keyframes cdbob{50%{transform:rotate(90deg) translateX(-2px)}}
+.cd-ends{display:flex;justify-content:space-between;align-items:center;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:700}
+.cd-dest{cursor:pointer;text-align:right}.cd-dest b{color:var(--fx);letter-spacing:.06em}
+.cd-dest #destCity{display:inline-block;transition:opacity .2s,transform .2s}
+.cd-chips{display:flex;gap:8px;margin-top:14px}
+.cd-chips div{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px}
+.cd-chips b{display:block;font:700 1.1rem/1.2 var(--serif);color:var(--fx);white-space:nowrap}
+.cd-chips small{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:700}
+[data-look="board"] .cd-num i{background:#1b1f25;text-shadow:0 0 14px rgba(255,176,0,.45)}
+[data-look="hivis"] .cd-num i{background:#ffd400;color:#151515;border-radius:6px;box-shadow:none}
+[data-look="hivis"] .cd-chips div{border-radius:6px;border-color:rgba(255,212,0,.45)}
+@media(max-width:350px){.cd-num{font-size:3.4rem}}

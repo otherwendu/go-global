@@ -206,9 +206,13 @@
   const dLong = iso => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${MON_GEN[m - 1]} ${y}`; };
   function updDays() {
     const d = Math.ceil((new Date(S.target + "T00:00:00") - new Date()) / 864e5);
-    $("#daysLeft").textContent = isNaN(d) ? "—" : d > 0 ? d : "🛫";
+    const dl = $("#daysLeft"), txt = isNaN(d) ? "—" : d > 0 ? String(d) : "🛫";
+    dl.dataset.n = txt; dl.innerHTML = /^\d+$/.test(txt) ? txt.split("").map(c => `<i>${c}</i>`).join("") : txt;
+    const t0 = new Date(P.start + "T00:00:00"), t1 = new Date(S.target + "T00:00:00"), k = t1 > t0 ? Math.max(.03, Math.min(1, (Date.now() - t0) / (t1 - t0))) : 1;   // самолётик: сколько пути уже пройдено
+    $("#cdFill").style.width = $("#cdPlane").style.left = (k * 100).toFixed(1) + "%";
+    $("#cdFrom").textContent = P.start.slice(8) + "." + P.start.slice(5, 7) + "." + P.start.slice(2, 4);
     const dt = $("#depTxt"); if (dt) dt.textContent = S.target ? dLong(S.target) : "—";
-    $("#daysLeft").nextElementSibling.textContent = isNaN(d) || d <= 0 ? "до вылета" : plural(d, "день", "дня", "дней") + " до вылета";
+    $("#daysLbl").textContent = isNaN(d) || d <= 0 ? "до вылета" : plural(d, "день", "дня", "дней") + " до вылета";
   }
   const why = $("#why"); why.value = S.why; why.addEventListener("input", () => { S.why = why.value; save(); });
 
@@ -487,7 +491,7 @@
     while (S.eng[key(d)] > 0) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
-  function renderHero() { try { renderHeroInner(); } catch (e) { console.error(e); } }
+  function renderHero() { try { renderHeroInner(); const pc = $("#pfCnt"); if (pc) pc.textContent = S.pf.length; } catch (e) { console.error(e); } }
   function renderHeroInner() {
     // closed ring
     PM = planMonths();
@@ -736,10 +740,10 @@
     try {
       if (!Element.prototype.animate) return;
       const all = q => Array.prototype.slice.call(document.querySelectorAll(q));
-      all(".pass .num").forEach(b => {
-        const m = b.textContent.match(/^(\d+)(.*)$/); if (!m || +m[1] < 2) return;
-        const end = +m[1], rest = m[2], t0 = performance.now();
-        const step = t => { const k = Math.min(1, (t - t0) / 1000), e = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(end * e) + rest; if (k < 1) requestAnimationFrame(step); };
+      all("#daysLeft").forEach(b => {   // цифры набегают как на счётчике
+        const end = +b.dataset.n, cells = b.children; if (!(end >= 2) || !cells.length) return;
+        const len = cells.length, t0 = performance.now();
+        const step = t => { if (+b.dataset.n !== end || b.children.length !== len) return; const k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3), v = String(Math.round(end * e)).padStart(len, "0"); for (let i = 0; i < len; i++) b.children[i].textContent = v[i]; if (k < 1) requestAnimationFrame(step); };
         requestAnimationFrame(step);
       });
       if (!("IntersectionObserver" in window)) return;

@@ -81,7 +81,7 @@
   const mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
   /* ---------- отклик на нажатие ---------- */
-  const PRESS = "button,.pill,.task,.step,.ghost,label.pass-stub,.month>header,.q>header,.wd,a.btnlike,.cc-h,.pf-add,[data-press]";
+  const PRESS = "button,.pill,.task,.step,.ghost,.cd-chg,.cd-track,.cd-dest,.month>header,.q>header,.wd,a.btnlike,.cc-h,.pf-add,[data-press]";
   let down = null;
   addEventListener("pointerdown", e => {
     const el = e.target.closest && e.target.closest(PRESS); if (!el || el.disabled) return;
@@ -120,7 +120,7 @@
       });
     }
     setInterval(go, 3400);
-    const pass = code.closest(".pass-route"); if (pass) pass.addEventListener("click", () => { play("flip"); go(); });
+    ["#cdTrack", "#cdDest"].forEach(q => { const el = $(q); if (el) el.addEventListener("click", () => { play("flip"); go(); }); });
   }
 
   /* ---------- глобус ---------- */

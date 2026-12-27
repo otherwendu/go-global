@@ -29,23 +29,19 @@
     <div class="eyebrow">Heavy Equipment Mechanic · International</div>
     <h1>From Gubkin<br>to the <span class="sun">World</span></h1>
     <p class="lead">Хватит просирать талант. Цель — международный специалист: английский, документы, портфолио, оффер, переезд.</p>
-    <div class="pass">
-      <div class="pass-main">
-        <div class="pass-route">
-          <div><small>Откуда</small><b>GBK</b><span>Губкин</span></div>
-          <div class="pass-line"><i></i><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><i></i></div>
-          <div class="r"><small>Куда</small><b class="flapb" id="destCode">YYC</b><span id="destCity">Калгари</span></div>
-        </div>
-        <div class="pass-meta">
-          <div><small>Вылет</small><b id="depTxt">—</b></div>
-          <div><small>План</small><b id="totalPct">0%</b></div>
-          <div><small>Англ.</small><b><span id="engHours">0</span> ч</b></div>
-        </div>
+    <div class="cd" id="cd">
+      <div class="cd-top">
+        <div class="cd-num" id="daysLeft">—</div>
+        <div class="cd-t"><b id="daysLbl">дней до вылета</b><span id="depTxt">—</span>
+          <label class="cd-chg" id="passStub">изменить дату ›<input type="date" id="targetDate" aria-label="Дата вылета"></label></div>
       </div>
-      <label class="pass-stub" id="passStub">
-        <b class="num" id="daysLeft">—</b><span class="lbl">дней до вылета</span><em>изменить дату ›</em>
-        <input type="date" id="targetDate" aria-label="Дата вылета">
-      </label>
+      <div class="cd-track" id="cdTrack"><i id="cdFill"></i><svg id="cdPlane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+      <div class="cd-ends"><span>Губкин · <span id="cdFrom"></span></span><span class="cd-dest" id="cdDest"><b class="flapb" id="destCode">YYC</b> <span id="destCity">Калгари</span></span></div>
+      <div class="cd-chips">
+        <div><b id="totalPct">0%</b><small>план</small></div>
+        <div><b><span id="engHours">0</span> ч</b><small>английский</small></div>
+        <div><b id="pfCnt">0</b><small>портфолио</small></div>
+      </div>
     </div>
   </div>
 </header>
