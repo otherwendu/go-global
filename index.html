@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Go Global">
+<title>From Gubkin to the World</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="top">
+  <canvas id="globe" aria-hidden="true"></canvas>
+  <div class="hero-shade"></div>
+
+  <nav class="topbar">
+    <div class="brand"><span class="orb"></span><span>Project <b>Go Global</b></span></div>
+    <button class="ghost" id="backupBtn" title="Резервная копия">⇅ Копия</button>
+  </nav>
+
+  <div class="hero-inner">
+    <div class="eyebrow">Heavy Equipment Mechanic · International</div>
+    <h1>From Gubkin<br>to the <span class="sun">World</span></h1>
+    <p class="lead">Хватит просирать талант. Цель — международный специалист: английский, документы, портфолио, оффер, переезд.</p>
+    <div class="pass">
+      <div class="pass-main">
+        <div class="pass-route">
+          <div><small>Откуда</small><b>GBK</b><span>Губкин</span></div>
+          <div class="pass-line"><i></i><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><i></i></div>
+          <div class="r"><small>Куда</small><b class="flapb" id="destCode">YYC</b><span id="destCity">Калгари</span></div>
+        </div>
+        <div class="pass-meta">
+          <div><small>Вылет</small><b id="depTxt">—</b></div>
+          <div><small>План</small><b id="totalPct">0%</b></div>
+          <div><small>Англ.</small><b><span id="engHours">0</span> ч</b></div>
+        </div>
+      </div>
+      <label class="pass-stub" id="passStub">
+        <b class="num" id="daysLeft">—</b><span class="lbl">дней до вылета</span><em>изменить дату ›</em>
+        <input type="date" id="targetDate" aria-label="Дата вылета">
+      </label>
+    </div>
+  </div>
+</header>
+
+<!-- ===== TABS ===== -->
+<div class="tabs" id="tabs">
+  <button data-tab="plan" class="on">План</button>
+  <button data-tab="world">Страны</button>
+<button data-tab="me">Профиль</button>
+  <button data-tab="eng">Английский</button>
+  <button data-tab="jobs">Работа</button>
+  <button data-tab="pf">Портфолио</button>
+<button data-tab="money">Деньги</button>
+  <button data-tab="docs">Документы</button>
+  <button data-tab="cv">Резюме</button>
+  <button data-tab="int">Собеседование</button>
+  <button data-tab="words">Глоссарий</button>
+  <button data-tab="risk">Риски</button>
+</div>
+
+<main>
+
+<!-- ===== ПЛАН ===== -->
+<section class="tab on" id="tab-plan">
+  <div class="grid2 ringrow">
+    <div class="card segcard">
+      <div class="row between nomt"><h3 class="nomb">Закрыто до переезда</h3><span class="tag" id="segPill"></span></div>
+      <div class="segwrap">
+        <div class="segring"><svg viewBox="0 0 42 42" id="segRing"></svg><div class="t"><b id="segDone">0</b><span id="segAll">из 0</span></div></div>
+        <div class="seglist" id="segList"></div>
+      </div>
+    </div>
+    <div class="card steps-card">
+      <div class="row between nomt"><h3 class="nomb">Ближайшие шаги</h3><span class="muted small">тапни — закроется</span></div>
+      <div id="nextSteps"></div>
+    </div>
+  </div>
+
+  <div class="sec-head">
+    <h2>Маршрут</h2>
+    <p>Шесть этапов от сегодня до паспорта, с которым открыт весь мир.</p>
+  </div>
+  <div class="route" id="route"></div>
+
+  <div class="sec-head">
+    <h2>По месяцам</h2>
+    <p>Отмечай галочки — прогресс сохраняется на этом устройстве. Незакрытое из прошлых месяцев само переезжает в текущий.</p>
+  </div>
+  <div class="row nomt editbar"><button class="pill" id="editBtn">✏️ Править план</button><span class="muted small" id="editHint"></span><span class="spacer"></span><button class="pill ghost" id="resetPlan" hidden>Вернуть исходный план</button></div>
+  <div class="filters" id="filters"></div>
+  <div class="months" id="months"></div>
+
+  <div class="card why">
+    <h3>Зачем мне это — 3 причины</h3>
+    <p class="muted">Перечитывай, когда лень или тяжело.</p>
+    <textarea id="why" rows="4" placeholder="1. …&#10;2. …&#10;3. …"></textarea>
+  </div>
+</section>
+
+<!-- ===== СТРАНЫ ===== -->
+<section class="tab" id="tab-world">
+<div class="sec-head">
+<h2>Куда реально уехать</h2>
+<p>По порядку твоего приоритета. Везде схема одна: работодатель даёт оффер и оформляет разрешение, ты приезжаешь по рабочей визе, ПМЖ потом.</p>
+</div>
+<div class="card verdict" id="verdict"></div>
+<div id="countries"></div>
+<div class="card">
+<h3>Остальные страны по зарплате</h3>
+<div id="others" class="others"></div>
+</div>
+<div class="card">
+<h3>Источники</h3>
+<div class="list links" id="srcList"></div>
+<p class="note" id="srcNote"></p>
+</div>
+</section>
+
+<!-- ===== ПОРТФОЛИО ===== -->
+<section class="tab" id="tab-pf">
+<div class="sec-head">
+<h2>Портфолио</h2>
+<p>Раз в месяц одна сложная работа: фото и описание на английском. Работодатель за границей не может проверить твой цех, а это он посмотрит.</p>
+</div>
+<div class="card" id="pfMonth"></div>
+<div class="card" id="pfFormCard">
+<h3 id="pfFormH">Новая работа</h3>
+<div class="pf-form">
+<label>Месяц<input type="month" id="pfYm"></label>
+<label>Machine · техника<input id="pfMach" placeholder="Volvo A35G articulated hauler" autocapitalize="sentences"></label>
+<label class="w">Title · заголовок<input id="pfTitle" placeholder="Engine change-out on Volvo A35G"></label>
+<label class="w">Problem · что было<textarea id="pfProb" rows="2" placeholder="The machine came in with low oil pressure and metal in the oil filter."></textarea></label>
+<label class="w">What I did · что сделал<textarea id="pfDid" rows="4" placeholder="Diagnosed the fault… Removed… Installed… Tested…"></textarea></label>
+<label class="w">Result · итог<textarea id="pfRes" rows="2" placeholder="Returned to service in 4 days. No repeat faults."></textarea></label>
+</div>
+<p class="muted small pf-h">Готовые фразы: тапни, и фраза встанет в поле, где стоит курсор.</p>
+<div class="pf-phr" id="pfPhr"></div>
+<div class="row"><label class="pill pf-add">📷 Добавить фото<input type="file" accept="image/*" multiple id="pfFile"></label><span class="muted small" id="pfPhN"></span></div>
+<div class="pf-thumbs" id="pfThumbs"></div>
+<div class="row"><button class="pill" id="pfSave">Сохранить работу</button><button class="pill ghost" id="pfCancel" hidden>Отмена</button></div>
+<p class="note">Фото лежат только в этом телефоне и попадают в копию файлом. Лица людей, номера машин и название заказчика в кадр лучше не брать без разрешения.</p>
+</div>
+<div class="row between pf-top"><h3 class="nomb">Мои работы</h3><button class="pill ghost" id="pfPdf">Собрать PDF</button></div>
+<div id="pfList"></div>
+<div class="card">
+<h3>Что снимать и как писать</h3>
+<ul class="req">
+<li>3–6 фото: машина целиком, поломка крупно, процесс, результат</li>
+<li>Проблема → что сделал → итог. Короткие предложения в прошедшем времени</li>
+<li>Цифры: модель, наработка в часах, сколько дней, момент затяжки, давление</li>
+<li>Безопасность: блокировка, бирка, страховка. За границей на это смотрят первым делом</li>
+<li class="x">Не выдумывать. На собеседовании спросят детали именно по этим работам</li>
+</ul>
+</div>
+</section>
+<div id="pfPrint"></div>
+<dialog id="pfView"><img id="pfViewImg" alt=""><button class="pill ghost" id="pfViewX">Закрыть</button></dialog>
+
+<!-- ===== ПРОФИЛЬ ===== -->
+<section class="tab" id="tab-me">
+  <div class="sec-head">
+    <h2>Твой профиль</h2>
+    <p>Посчитано по выписке СФР от 24.09.2026. Даты в резюме, справках и визе должны совпадать с ней один в один.</p>
+  </div>
+  <div class="grid3">
+    <div class="kpi"><div class="k" id="kCore">—</div><div class="t">опыт на тяжёлой технике к сентябрю 2027</div></div>
+    <div class="kpi"><div class="k" id="kAll">—</div><div class="t">вместе со смежным опытом</div></div>
+    <div class="kpi ok"><div class="k">2 года</div><div class="t">просит Новая Зеландия, Австралии хватает 1 — <b>есть</b></div></div>
+  </div>
+
+  <div class="card">
+    <h3>Опыт по профессии (идёт в резюме и справки)</h3>
+    <div id="expCore" class="exp"></div>
+    <p class="note">ФН Машины посчитана до 31.08.2027, если в трудовой не будет перерыва. Если был перерыв — пересчитаем.</p>
+  </div>
+  <div class="card">
+    <h3>Смежный опыт (можно упомянуть)</h3>
+    <div id="expRel" class="exp"></div>
+    <p class="note">Помощник машиниста, крепильщик и менеджер по продажам в резюме не ставим. В анкете на визу указываешь всю историю как есть — это нормально и не мешает.</p>
+  </div>
+
+  <div class="card">
+    <h3>Что требуют три страны</h3>
+      <ul class="req">
+        <li class="y">Опыт по профессии: Новой Зеландии 2 года, Австралии и Саскачевану 1 год</li>
+        <li class="y">Профессия в списках: Diesel Motor Mechanic 321212 (Австралия, Новая Зеландия), Heavy-duty equipment technician 72401 (Канада)</li>
+        <li class="w">IELTS General: 4.0 общий для Новой Зеландии, 5.0 по каждому навыку для Австралии, <b>6.0+ для ПМЖ</b> везде</li>
+        <li class="w">Оффер от работодателя, который оформляет визу. Без него не работает ни один путь</li>
+        <li class="y">Оценка навыков TRA в Австралии для паспорта РФ не обязательна</li>
+        <li class="w">Оценка диплома: WES для Канады, NZQA для ПМЖ в Новой Зеландии</li>
+        <li class="w">Медосмотр, справка о несудимости, биометрия</li>
+      </ul>
+  </div>
+
+  <div class="card">
+    <h3>Козыри и сертификаты</h3>
+    <div class="chips">
+      <span class="chip g">Диплом горного инженера (МИСИС, 2027)</span>
+      <span class="chip g">Колледж: Губкинский горно-политехнический</span>
+      <span class="chip g">Volvo CE — самосвалы</span>
+      <span class="chip g">XCMG — гидравлика</span>
+      <span class="chip p">ФН: топливная система Volvo (план)</span>
+      <span class="chip p">ФН: двигатели Volvo (план)</span>
+      <span class="chip p">ФН: гидравлика (план)</span>
+      <span class="chip g">Электрические экскаваторы ЭКГ</span>
+      <span class="chip g">Volvo A35 — замена двигателя</span>
+      <span class="chip g">Liebherr L550, LiuGong CLG395B, Volvo L90GZ — диагностика</span>
+      <span class="chip g">Ричстакеры XCMG — сборка</span>
+    </div>
+    <p class="note">Фото портфолио уже лежат в папке «Canada» на рабочем столе.</p>
+  </div>
+</section>
+
+<!-- ===== АНГЛИЙСКИЙ ===== -->
+<section class="tab" id="tab-eng">
+  <div class="sec-head">
+    <h2>Английский: A2+ → IELTS 6.0+</h2>
+    <p>Полчаса утром, час вечером — около 45 часов в месяц. К мартовскому IELTS набирается около 130 часов: на 4.0–5.0 для рабочей визы этого хватает, если не пропускать. К июньской пересдаче будет 270 часов, там цель 6.0+ для ПМЖ.</p>
+  </div>
+
+  <div class="card">
+    <h3>Часы</h3>
+    <div class="bar big"><i id="engBar"></i></div>
+    <div class="row">
+      <span id="engTxt" class="muted">0 / 450 ч</span>
+      <span class="spacer"></span>
+      <button class="pill" data-add="0.5">+30 мин</button>
+      <button class="pill" data-add="1">+1 ч</button>
+      <button class="pill" data-add="1.5">+1,5 ч</button>
+      <button class="pill ghost" id="engUndo">−</button>
+    </div>
+    <div class="heat" id="heat"></div>
+    <p class="note">Квадраты — последние 12 недель. Чем ярче, тем больше часов в тот день.</p>
+  </div>
+
+  <div class="card">
+    <h3>Пробные тесты</h3>
+    <div class="test-form">
+      <input type="date" id="tDate">
+      <input type="number" step="0.5" min="0" max="9" placeholder="L" id="tL">
+      <input type="number" step="0.5" min="0" max="9" placeholder="R" id="tR">
+      <input type="number" step="0.5" min="0" max="9" placeholder="W" id="tW">
+      <input type="number" step="0.5" min="0" max="9" placeholder="S" id="tS">
+      <button class="pill" id="tAdd">Добавить</button>
+    </div>
+    <div id="bandBox"></div>
+    <canvas id="testChart" height="220"></canvas>
+    <div class="legend"><span><i style="background:#0284c7"></i>Listening</span><span><i style="background:#7c3aed"></i>Reading</span><span><i style="background:#ea580c"></i>Writing</span><span><i style="background:#059669"></i>Speaking</span><span class="dash">— 5.0 виза · 6.0 ПМЖ · 7.0 мечта</span></div>
+    <div id="testList" class="list"></div>
+  </div>
+
+  <div class="card">
+    <h3>Ежедневный режим (1,5 часа)</h3>
+    <ol class="steps">
+      <li><b>Утро, 30 мин:</b> Busuu — урок дня (слова + грамматика) и повторение слов. Плюс 5 технических слов из глоссария на этом сайте.</li>
+      <li><b>Вечер, 1 час:</b> в дни репетитора — занятие (3 раза в неделю, одно — только разговор). В остальные дни — IELTS: Listening, Reading или Writing по очереди, в субботу пробный тест.</li>
+      <li><b>Воскресенье:</b> отдых или фильм на английском.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>Что такое IELTS General</h3>
+    <div class="grid2">
+      <div><b>Listening</b> — 30 мин, 4 записи, 40 вопросов.</div>
+      <div><b>Reading</b> — 60 мин, бытовые и рабочие тексты.</div>
+      <div><b>Writing</b> — 60 мин: письмо (150 слов) + эссе (250 слов).</div>
+      <div><b>Speaking</b> — 11–14 мин, разговор с экзаменатором.</div>
+    </div>
+    <p class="note">Только очный тест в центре: онлайн-версии для визы не принимают. В России IELTS не сдают, ближайшие центры — Алматы, Астана, Ереван. Тест на компьютере, в Алматы стоит около 95 000 тенге. Новая Зеландия принимает результат не старше 2 лет, Австралия — 3.</p>
+  </div>
+</section>
+
+<!-- ===== РАБОТА ===== -->
+<section class="tab" id="tab-jobs">
+  <div class="sec-head">
+    <h2>Охота за оффером</h2>
+    <p>Игра в количество. 20 откликов в неделю → собеседования → оффер с рабочей визой. Три страны сразу.</p>
+  </div>
+  <div class="grid4" id="funnel"></div>
+  <div class="card">
+    <div class="row between nomt"><h3 class="nomb">Отклики за неделю</h3><span class="muted" id="wkTxt"></span></div>
+    <div class="bar big"><i id="wkBar"></i></div>
+    <div class="row add">
+      <input id="quickCo" placeholder="Компания" list="coList">
+      <input id="quickJob" placeholder="Вакансия / ссылка (необязательно)">
+      <button class="pill" id="quickAdd">+ Отправил отклик</button>
+    </div>
+    <datalist id="coList"></datalist>
+    <div class="weeks" id="wkHist"></div>
+    <p class="note">Цель — 20 откликов в неделю. Отклик попадает в список работодателей ниже со статусом «Отклик» и датой.</p>
+  </div>
+
+  <div class="card">
+    <h3>Работодатели</h3>
+    <p class="muted">Только те, кто может спонсировать. Кадровые агентства с наймом в аренду (labour hire) спонсировать обычно не могут — не трать на них время.</p>
+    <div id="crm" class="crm"></div>
+    <div class="row add">
+      <input id="newEmp" placeholder="Добавить компанию…">
+      <button class="pill" id="addEmp">+ Добавить</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Где искать</h3>
+    <div id="boards" class="list links"></div>
+    <p class="note">Австралия, SEEK: «heavy diesel mechanic», «HD fitter» (механика там зовут fitter), «FIFO», «sponsorship», «482», «DAMA». Канада, Job Bank: «heavy-duty equipment technician», «heavy equipment mechanic», пометка LMIA. Новая Зеландия, Seek NZ: «diesel mechanic», «heavy diesel», «accredited employer».</p>
+  </div>
+
+  <div class="card">
+    <h3>Как проверить оффер</h3>
+    <ul class="req">
+      <li>Зарплата не ниже порога и рыночной ставки — иначе визу не дадут</li>
+      <li>Ростер (2/1, 8/6, 7/7…) и откуда вылет на смену</li>
+      <li>Кто платит визу, перелёт, первое жильё</li>
+      <li>Нужен ли свой инструмент</li>
+      <li>Поддержат ли подачу на ПМЖ и через сколько</li>
+      <li class="x">Никому не платить за «гарантированную работу или визу» — работодателю запрещено брать с тебя деньги за спонсорство</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== ДЕНЬГИ ===== -->
+<section class="tab" id="tab-money">
+  <div class="sec-head">
+    <h2>Подушка на переезд</h2>
+    <p>На вахте жильё и еда есть. Деньги нужны на старт, жизнь между сменами и первые недели до зарплаты.</p>
+  </div>
+
+  <div class="card">
+    <h3>Копилка · цель <span id="pgGoalTxt">800 000</span> ₽</h3>
+    <div class="result" id="pgResult"></div>
+    <div class="bar big"><i id="pgBar"></i></div>
+    <div class="pg-form">
+      <label>Сумма, $<input type="number" id="pgAmt" min="0" step="10" inputmode="decimal" placeholder="500"></label>
+      <label>Комментарий<input type="text" id="pgNote" placeholder="зарплата, премия…"></label>
+      <button class="pill" id="pgIn">+ Отложил</button>
+      <button class="pill ghost" id="pgOut">− Снял</button>
+    </div>
+    <div class="pg-form three">
+      <label>Курс $ → ₽ <span id="rateSrc"></span><input type="number" id="pgRate" step="0.01" value="80"></label>
+      <label>Мотик: купил за, ₽<input type="number" id="pgMotoBuy" step="10000" placeholder="пока не купил"></label>
+      <label>Мотик: продал за, ₽<input type="number" id="pgMotoSell" step="10000" placeholder="пока не продал"></label>
+    </div>
+    <div id="pgList" class="list"></div>
+    <p class="note">Копилка на Bybit в долларах, курс подтягивается по ЦБ раз в день (впишешь свой — будет считать по нему). Мотоцикл: купил — «Снял» на потраченные $ и впиши цену покупки, пока он у тебя, он считается частью копилки. Продал — «Отложил» на вырученные $ и впиши цену продажи.</p>
+  </div>
+
+  <div class="card">
+    <h3>Прогноз к вылету</h3>
+    <div class="calc three">
+      <label>Зарплата, ₽ в мес<input type="number" id="mMonthly" value="100000" step="5000"></label>
+      <label>Доп. заработок, ₽<input type="number" id="mExtra" value="20000" step="5000"></label>
+      <label>Начинаю копить с<input type="month" id="mStart" value="2027-01"></label>
+    </div>
+    <div class="result" id="mResult"></div>
+    <div class="bar big"><i id="mBar"></i></div>
+  </div>
+
+  <div class="card" hidden>
+    <h3>Расходы на старт</h3>
+    <div class="row toggle"><label><input type="checkbox" id="optAll"> Считать худший сценарий (виза, перелёт и инструмент за твой счёт)</label></div>
+    <div id="costList" class="list"></div>
+    <div class="result" id="costTotal"></div>
+    <p class="note">Крупные наличные при въезде декларируются: в Канаде и Австралии от 10 000 местных долларов. Российские карты за границей не работают, и визу ими не оплатить: карта зарубежного банка нужна заранее.</p>
+  </div>
+
+  <div class="card">
+    <h3>Сколько будешь получать</h3>
+      <div class="grid2">
+        <div class="kpi"><div class="k">40 CAD</div><div class="t">в час — Канада, медиана по профессии. Альберта 44, Саскачеван 37</div></div>
+        <div class="kpi"><div class="k">70–95 AUD</div><div class="t">в час — Австралия, FIFO по контракту. Порог визы 79 423 AUD в год</div></div>
+        <div class="kpi"><div class="k">33 NZD</div><div class="t">в час — Новая Зеландия, вилка 23–40</div></div>
+        <div class="kpi"><div class="k" id="kRub">—</div><div class="t">₽ в месяц до налогов при 40 CAD в час (около 60 000 $ в год)</div></div>
+      </div>
+    </div>
+  </section>
+
+<!-- ===== ДОКУМЕНТЫ ===== -->
+<section class="tab" id="tab-docs">
+<div class="sec-head">
+<h2>Документы, переводы, апостиль</h2>
+<p>Папка «Go Global» в iCloud: всё в одном месте, сканы в PDF. У каждого документа отметки: готов, переведён, с апостилем.</p>
+</div>
+<div class="grid3" id="docSum"></div>
+<div class="card">
+<h3>Как это работает</h3>
+<ol class="steps">
+<li><b>Апостиль</b> — штамп, который подтверждает российский документ за границей. Ставят в России, пошлина 2 500 ₽ за документ.</li>
+<li><b>Порядок:</b> сначала апостиль на оригинал, потом нотариальный перевод документа вместе с апостилем. Уточни в бюро переводов, они делают это каждый день.</li>
+<li><b>Где ставят:</b> дипломы — в региональном министерстве образования, справку о несудимости — в МВД, свидетельство о рождении — в ЗАГСе.</li>
+<li><b>Кому нужен:</b> Канаде, Австралии и Новой Зеландии для рабочей визы хватает заверенного перевода. Апостиль на дипломы и свидетельство о рождении делаем один раз про запас: его требует Германия и иногда просят работодатели.</li>
+<li><b>Перевод:</b> бюро с нотариальным заверением. Самому себе переводить нельзя. Имя и фамилия — буква в букву как в загранпаспорте.</li>
+</ol>
+</div>
+<div class="card">
+<h3>Структура папки</h3>
+<pre class="tree">Go Global/
+├── 01 Паспорт/
+├── 02 Образование/       дипломы + приложения, апостили, переводы
+├── 03 Опыт/              выписка СФР, справки на англ. по каждому месту
+├── 04 Сертификаты/       XCMG, Volvo, ФН + переводы
+├── 05 IELTS/
+├── 06 Портфолио/         PDF с сайта, фото и видео работ
+├── 07 Резюме и письма/   под Канаду, Австралию, НЗ
+├── 08 Справки/           несудимость, медосмотр, рождение
+└── 09 Виза/              оффер, разрешение, заявление</pre>
+</div>
+<div class="card">
+<div class="row between nomt"><h3 class="nomb">Чеклист</h3><span class="muted small" id="docCnt"></span></div>
+<div id="docList" class="checks"></div>
+<div class="row add"><input id="newDoc" placeholder="Добавить документ…"><button class="pill" id="addDoc">+ Добавить</button></div>
+</div>
+<div class="card">
+    <h3>Шаблон справки об опыте (на бланке компании)</h3>
+    <p class="muted">Отдай в отдел кадров вместе с переводом на русский. Обязанности перечисли те, что реально делал.</p>
+    <pre class="tpl" id="tplRef">[Company letterhead]
+[Date]
+
+To whom it may concern
+
+EMPLOYMENT REFERENCE
+
+This is to certify that Mr Aleksandr [Surname], born [dd Month yyyy], was employed by [Company] from [dd Month yyyy] to [dd Month yyyy] as [Position], on a full-time basis, [40] hours per week, at [site / location].
+
+Main duties:
+• Diagnosis, repair and maintenance of diesel engines, transmissions, hydraulic, braking and electrical systems of heavy mobile equipment;
+• Scheduled maintenance (PM services) according to OEM standards;
+• Fault finding using diagnostic software and test equipment;
+• Removal and installation of major components (engines, transmissions, final drives, pumps);
+• Completing work orders, service reports and safety documentation (permits, isolations).
+
+Equipment: [makes and models].
+
+[Name], [Position]
+[Phone], [Email]
+[Signature], [Company stamp]</pre>
+    <button class="pill copy" data-copy="tplRef">Скопировать</button>
+  </div>
+  <div class="card">
+    <h3>Если справку не дают</h3>
+    <ul class="req">
+      <li>Выписка СФР (электронная трудовая) — официальный документ с датами и должностями</li>
+      <li>Трудовые договоры, 2-НДФЛ, расчётные листки</li>
+      <li>Подписанное свидетельство бывшего начальника или коллеги (statutory declaration) с его контактами</li>
+      <li>Сертификаты, фото и видео работ, заказ-наряды</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== РЕЗЮМЕ ===== -->
+<section class="tab" id="tab-cv">
+  <div class="sec-head">
+    <h2>Резюме, LinkedIn, письма</h2>
+    <p>Формат один для трёх стран: 2 страницы, без фото и даты рождения, сначала сильные стороны. Для Канады должность пишешь «Heavy Equipment Technician», для Австралии и Новой Зеландии — «HD Fitter / Diesel Mechanic».</p>
+  </div>
+  <div class="card">
+    <h3>LinkedIn — заголовок</h3>
+    <pre class="tpl" id="tplHead">Heavy Diesel Mechanic (HD Fitter) | Mining & Construction Equipment | Volvo CE trained | Mining Engineer (degree) | Open to relocation (visa sponsorship)</pre>
+    <button class="pill copy" data-copy="tplHead">Скопировать</button>
+  </div>
+  <div class="card">
+    <h3>LinkedIn — About</h3>
+    <pre class="tpl" id="tplAbout">Heavy diesel mechanic with hands-on experience on mining and construction equipment: electric rope shovels at an open-pit iron ore mine, Volvo articulated haulers, wheel loaders, excavators and XCMG machines.
+
+• Diesel engines, transmissions, hydraulics, electrical fault finding
+• Major component change-outs (engine replacement on Volvo A35)
+• OEM training: Volvo CE, XCMG hydraulics
+• Degree in Mining Machinery & Equipment (NUST MISIS, 2027)
+• IELTS General [score]
+
+I'm looking for a heavy equipment mechanic role in mining or with an equipment dealer in Canada, Australia or New Zealand, with visa sponsorship. Happy to work rotations and remote sites. Safety first, every shift.</pre>
+    <button class="pill copy" data-copy="tplAbout">Скопировать</button>
+  </div>
+  <div class="card">
+    <h3>Отклик (email / сопроводительное)</h3>
+    <pre class="tpl" id="tplCover">Subject: Heavy Diesel Mechanic — [Job title / reference number]
+
+Dear [Name / Hiring Manager],
+
+I'm applying for the [Job title] position at [Company].
+
+I have [X] years of experience maintaining and repairing heavy mining and construction equipment, including electric rope shovels at an open-pit iron ore mine, Volvo articulated haulers (engine change-out on A35), wheel loaders and excavators. I hold OEM training from Volvo CE and XCMG and a degree in Mining Machinery & Equipment.
+
+I require work visa sponsorship and can start within [X] weeks of visa approval. I'm comfortable with rotations and remote sites.
+
+My resume and portfolio are attached. I'd welcome a short call at your convenience.
+
+Kind regards,
+Aleksandr [Surname]
+[Phone, WhatsApp] · [Email] · [LinkedIn]</pre>
+    <button class="pill copy" data-copy="tplCover">Скопировать</button>
+  </div>
+  <div class="card">
+    <h3>Сообщение начальнику по ремонту в LinkedIn</h3>
+    <pre class="tpl" id="tplDm">Hi [Name], I'm a heavy diesel mechanic with mining experience (electric shovels, Volvo haulers) and Volvo CE training. I'm looking for a role in [country] with visa sponsorship. Does your team hire overseas mechanics? Happy to send my resume. Thanks!</pre>
+    <button class="pill copy" data-copy="tplDm">Скопировать</button>
+  </div>
+  <div class="card">
+    <h3>Follow-up через 7 дней</h3>
+    <pre class="tpl" id="tplFu">Hi [Name], I applied for the Heavy Diesel Mechanic role last week and wanted to check if there is any update. I'm still very interested and available for a call. Thanks for your time!</pre>
+    <button class="pill copy" data-copy="tplFu">Скопировать</button>
+  </div>
+  <div class="card">
+    <h3>Видео-визитка (60–90 секунд)</h3>
+    <ol class="steps">
+      <li>Кадр у техники в спецовке: «Hi, I'm Aleksandr, a heavy diesel mechanic from Russia».</li>
+      <li>Опыт: электрические экскаваторы, Volvo A35, погрузчики — 2–3 коротких видео с работы.</li>
+      <li>Обучение: Volvo CE, XCMG, диплом горного инженера.</li>
+      <li>Цель: «I'm looking for a role abroad with visa sponsorship».</li>
+      <li>Финал: «Safety first. Thanks for watching». Контакты на экране.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== СОБЕСЕДОВАНИЕ ===== -->
+<section class="tab" id="tab-int">
+  <div class="sec-head">
+    <h2>Собеседование</h2>
+    <p>Отрабатывай вслух. Нажми на вопрос — увидишь подсказку. Отметь «готов», когда отвечаешь уверенно.</p>
+  </div>
+  <div id="qList" class="qlist"></div>
+</section>
+
+<!-- ===== ГЛОССАРИЙ ===== -->
+<section class="tab" id="tab-words">
+  <div class="sec-head">
+    <h2>Технический глоссарий</h2>
+    <p>Слова, которые будут на собеседовании и на смене. Отметь выученные.</p>
+  </div>
+  <div class="row"><input id="wSearch" placeholder="Поиск…"><span class="spacer"></span><span id="wCount" class="muted"></span></div>
+  <div id="wList" class="words"></div>
+</section>
+
+<!-- ===== РИСКИ ===== -->
+<section class="tab" id="tab-risk">
+  <div class="sec-head">
+    <h2>Риски и план Б</h2>
+  </div>
+  <div class="grid2">
+      <div class="card risk"><h3>Лето слишком близко</h3><p>Визы идут месяцами, а без IELTS их не подать. <b>Ответ:</b> IELTS в марте, отклики с февраля, три страны сразу.</p></div>
+      <div class="card risk"><h3>Паспорт РФ</h3><p>Часть компаний осторожничает. Визу и оценку диплома оплатит только карта зарубежного банка, паспорт на канадскую визу подают за границей. <b>Ответ:</b> больше откликов, карта заранее, не увольняться до визы.</p></div>
+      <div class="card risk"><h3>Конкуренция</h3><p>Механики из ЮАР, Великобритании, Филиппин, Индии. <b>Ответ:</b> карьерная техника, диплом, Volvo, портфолио с фото, видео-визитка, английский 6.5+.</p></div>
+      <div class="card risk"><h3>Нет оффера к лету</h3><p><b>План Б:</b> остаёшься в ФН, копишь и продолжаешь откликаться. Параллельно — вахта на карьере в Казахстане или Монголии как трамплин.</p></div>
+      <div class="card risk"><h3>Привязка к работодателю</h3><p>Рабочая виза держится на том, кто тебя привёз. Ушёл раньше срока — нужен новый спонсор. <b>Это плюс:</b> ломаем привычку прыгать.</p></div>
+      <div class="card risk"><h3>Даты и документы</h3><p>Любое расхождение с выпиской СФР = отказ и запрет на годы. <b>Правило:</b> только реальные даты и должности.</p></div>
+      <div class="card risk"><h3>Мошенники</h3><p>«Гарантированная работа за границей за $5000» — развод. Брать с тебя деньги за спонсорство работодателю запрещено.</p></div>
+    </div>
+    <p class="note">Источники и сроки по каждой стране — в разделе «Страны».</p>
+  </section>
+
+</main>
+
+<footer>
+<div class="foot-photo">
+<p class="foot-big">See you out there 🌍</p>
+<div class="lookrow"><span>Оформление</span><button data-look-btn="paper">Паспорт</button><button data-look-btn="board">Табло</button><button data-look-btn="hivis">Цех</button></div>
+<button class="pill" id="sndBtn">🔊 Звук нажатий: вкл</button>
+</div>
+</footer>
+
+<dialog id="backup">
+<h3>Резервная копия</h3>
+<p class="muted">Все отметки и фото портфолио живут только в этом телефоне. Файл хранит всё сразу. Загрузка заменит то, что было.</p>
+<div class="row"><button class="pill" id="bFile" disabled>Готовлю файл…</button><label class="pill ghost bpick">Загрузить из файла<input type="file" id="bPick" accept=".txt,.json,text/plain,application/json"></label></div>
+<p class="muted small" style="margin-top:14px">Или кодом (без фото):</p>
+<textarea id="backupTxt" rows="4"></textarea>
+<div class="row">
+<button class="pill ghost" id="bCopy">Скопировать код</button>
+<button class="pill ghost" id="bLoad">Восстановить из кода</button>
+<span class="spacer"></span>
+<button class="pill ghost" id="bClose">Закрыть</button>
+</div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="fx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
