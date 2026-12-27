@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-font="c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="preload" href="rubik-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 
@@ -69,10 +70,7 @@
   <div class="grid2 ringrow">
     <div class="card segcard">
       <div class="row between nomt"><h3 class="nomb">Закрыто до переезда</h3><span class="tag" id="segPill"></span></div>
-      <div class="segwrap">
-        <div class="segring"><svg viewBox="0 0 42 42" id="segRing"></svg><div class="t"><b id="segDone">0</b><span id="segAll">из 0</span></div></div>
-        <div class="seglist" id="segList"></div>
-      </div>
+      <div id="segBox"></div>
     </div>
     <div class="card steps-card">
       <div class="row between nomt"><h3 class="nomb">Ближайшие шаги</h3><span class="muted small">тапни — закроется</span></div>
@@ -110,14 +108,12 @@
 <div class="card verdict" id="verdict"></div>
 <div id="countries"></div>
 <div class="card">
-<h3>Остальные страны по зарплате</h3>
-<div id="others" class="others"></div>
-</div>
-<div class="card">
-<h3>Источники</h3>
-<div class="list links" id="srcList"></div>
+<h3>Зарплата механика по странам</h3>
+<p class="muted small">До налогов, от большей к меньшей. Цвет слева: зелёный — берут, жёлтый — сложно, красный — закрыто.</p>
+<div id="payList" class="others"></div>
 <p class="note" id="srcNote"></p>
 </div>
+<div class="card" id="degree"></div>
 </section>
 
 <!-- ===== ПОРТФОЛИО ===== -->
@@ -307,7 +303,7 @@
   <div class="card">
     <h3>Где искать</h3>
     <div id="boards" class="list links"></div>
-    <p class="note">Австралия, SEEK: «heavy diesel mechanic», «HD fitter» (механика там зовут fitter), «FIFO», «sponsorship», «482», «DAMA». Канада, Job Bank: «heavy-duty equipment technician», «heavy equipment mechanic», пометка LMIA. Новая Зеландия, Seek NZ: «diesel mechanic», «heavy diesel», «accredited employer».</p>
+    <p class="note">Австралия, SEEK: «heavy diesel mechanic», «HD fitter» (механика там зовут fitter), «FIFO», «sponsorship», «482», «DAMA». Канада, Job Bank: «heavy-duty equipment technician», «field service technician», «heavy equipment mechanic», пометка LMIA. Новая Зеландия, Seek NZ: «diesel mechanic», «heavy diesel», «accredited employer».</p>
   </div>
 
   <div class="card">
@@ -372,7 +368,7 @@
     <h3>Сколько будешь получать</h3>
       <div class="grid2">
         <div class="kpi"><div class="k">40 CAD</div><div class="t">в час — Канада, медиана по профессии. Альберта 44, Саскачеван 37</div></div>
-        <div class="kpi"><div class="k">70–95 AUD</div><div class="t">в час — Австралия, FIFO по контракту. Порог визы 79 423 AUD в год</div></div>
+        <div class="kpi"><div class="k">75–100 AUD</div><div class="t">в час — Австралия, вахта на руднике. Порог визы 79 423 AUD в год</div></div>
         <div class="kpi"><div class="k">33 NZD</div><div class="t">в час — Новая Зеландия, вилка 23–40</div></div>
         <div class="kpi"><div class="k" id="kRub">—</div><div class="t">₽ в месяц до налогов при 40 CAD в час (около 60 000 $ в год)</div></div>
       </div>
@@ -388,13 +384,14 @@
 <div class="grid3" id="docSum"></div>
 <div class="card">
 <h3>Как это работает</h3>
-<ol class="steps">
-<li><b>Апостиль</b> — штамп, который подтверждает российский документ за границей. Ставят в России, пошлина 2 500 ₽ за документ.</li>
-<li><b>Порядок:</b> сначала апостиль на оригинал, потом нотариальный перевод документа вместе с апостилем. Уточни в бюро переводов, они делают это каждый день.</li>
-<li><b>Где ставят:</b> дипломы — в региональном министерстве образования, справку о несудимости — в МВД, свидетельство о рождении — в ЗАГСе.</li>
-<li><b>Кому нужен:</b> Канаде, Австралии и Новой Зеландии для рабочей визы хватает заверенного перевода. Апостиль на дипломы и свидетельство о рождении делаем один раз про запас: его требует Германия и иногда просят работодатели.</li>
-<li><b>Перевод:</b> бюро с нотариальным заверением. Самому себе переводить нельзя. Имя и фамилия — буква в букву как в загранпаспорте.</li>
+<p class="muted small">Каждый документ проходит один и тот же путь. Что нужно именно ему, написано под его названием в списке ниже.</p>
+<ol class="steps how">
+<li><b>Достань оригинал.</b> Диплом с приложением, справка, свидетельство. Копии и сканы не подходят.</li>
+<li><b>Поставь апостиль, если он нужен.</b> Это штамп, с которым российский документ признают за границей. Ставят только в России, на оригинал. Куда нести: дипломы в министерство образования области, справку о несудимости в МВД, свидетельство о рождении в ЗАГС. Пошлина 2 500 ₽ за документ.</li>
+<li><b>Сделай перевод.</b> Только после апостиля, чтобы штамп тоже перевели. Несёшь в бюро переводов и просишь «нотариальный перевод на английский». Сам себе переводить нельзя. Имя и фамилия должны быть буква в букву как в загранпаспорте.</li>
+<li><b>Отсканируй и отметь.</b> Цветной PDF в папку «Go Global». На сайте ставишь галочку у документа и жмёшь «апостиль» и «перевод», когда они готовы.</li>
 </ol>
+<p class="cc-w"><b>Кому что нужно.</b> Канаде, Австралии и Новой Зеландии для рабочей визы хватает перевода. Апостиль на дипломы и свидетельство о рождении делаем один раз про запас: его требует Германия и иногда просят работодатели.</p>
 </div>
 <div class="card">
 <h3>Структура папки</h3>
@@ -578,8 +575,8 @@ Aleksandr [Surname]
 
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=14"></script>
-<script src="fx.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="data.js?v=15"></script>
+<script src="fx.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

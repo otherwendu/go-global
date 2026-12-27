@@ -404,7 +404,7 @@
       const j = await r.json(), v = j && j.Valute && j.Valute.USD && j.Valute.USD.Value; if (!(v > 0)) throw 0;
       if (S.piggy.rateAuto === false) return;
       S.piggy.rate = Math.round(v * 100) / 100; S.piggy.rateDay = todayISO(); S.piggy.rateDate = String(j.Date).slice(0, 10); save();
-      $("#pgRate").value = S.piggy.rate; rateLabel(); renderPiggy(); renderMoney(); renderHero();
+      $("#pgRate").value = S.piggy.rate; rateLabel(); renderPiggy(); renderMoney(); renderHero(); renderWorld();
       if (force) toast("Курс ЦБ: " + String(S.piggy.rate).replace(".", ",") + " ₽");
     } catch (e) { if (force) toast("Не достал курс — нет интернета?"); }
   }
@@ -500,13 +500,11 @@
     const items = PM.filter(m => m.id <= tgt).flatMap(m => m.items);
     const cats = GR.map(([n, ks, c]) => { const its = items.filter(it => ks.includes(it.c)); return [n, its.length, its.filter(it => S.tasks[it.id]).length, c]; });
     const tot2 = cats.reduce((s2, c) => s2 + c[1], 0), done = cats.reduce((s2, c) => s2 + c[2], 0);
-    const R = 15.9155, gap = 1.6; let off = 25, svg = "";
-    cats.forEach(([n, all, dn, col]) => { if (!all) return; const len = all / tot2 * 100 - gap;
-      svg += `<circle cx="21" cy="21" r="${R}" fill="none" stroke="${col}" stroke-opacity=".22" stroke-width="4.6" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${off}"/>`;
-      const on = len * dn / all; svg += `<circle cx="21" cy="21" r="${R}" fill="none" stroke="${col}" stroke-width="4.6" class="seg" stroke-dashoffset="${off}" style="stroke-dasharray:${on} ${100 - on}"/>`;
-      off -= all / tot2 * 100; });
-    $("#segRing").innerHTML = svg; $("#segDone").textContent = done; $("#segAll").textContent = "из " + tot2;
-    $("#segList").innerHTML = cats.filter(c => c[1]).map(([n, all, dn, col]) => `<div><i style="background:${col}"></i><span>${n}</span><b>${dn}/${all}</b></div>`).join("");
+    const pct = tot2 ? Math.round(done / tot2 * 100) : 0, C = cats.filter(c => c[1]);
+    $("#segBox").className = "sg";
+    $("#segBox").innerHTML = `<div class="sg-head"><b>${done}</b><span>из ${tot2} задач</span><em>${pct}%</em></div><div class="sg-cells">` +
+      C.map(([n, all, dn, col]) => Array.from({ length: all }, (_, i) => `<i style="--c:${col}" class="${i < dn ? "on" : ""}"></i>`).join("")).join("") +
+      `</div><div class="sg-leg">` + C.map(([n, all, dn, col]) => `<span><i style="background:${col}"></i>${n} <b>${dn}/${all}</b></span>`).join("") + `</div>`;
     const cur = PM.find(m => m.id === cm); const cs = cur ? monthStats(cur) : { d: 0, n: 0 };
     $("#segPill").textContent = cur ? `${MON_SHORT_FULL(cur)} ${cs.d}/${cs.n}` : "";
     // next steps
@@ -557,8 +555,12 @@
       <div class="cc-b"><div class="cc-facts">${c.facts.map(([k, v, cl]) => `<div class="${cl || ""}"><small>${esc(k)}</small><b>${v}</b></div>`).join("")}</div>
       <h4>Шаги</h4><ol class="steps">${c.steps.map(t => `<li>${t}</li>`).join("")}</ol>
       ${c.warn ? `<p class="cc-w">${c.warn}</p>` : ""}</div></article>`).join("");
-    $("#others").innerHTML = W.others.map(o => `<div class="oth ${o[3]}"><b>${o[0]}</b><span>${esc(o[1])}</span><em>${esc(o[2])}</em></div>`).join("");
-    $("#srcList").innerHTML = W.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join("");
+    const rate = (typeof rateUsd === "function" && rateUsd()) || 80, kk = v => Array.isArray(v) ? v[0] + "–" + v[1] : v, mid = v => Array.isArray(v) ? (v[0] + v[1]) / 2 : v;
+    const rub = v => { const f = x => Math.round(x * 1000 / 12 * rate / 10000) * 10; return Array.isArray(v) ? f(v[0]) + "–" + f(v[1]) : f(v); };
+    $("#payList").innerHTML = W.pay.slice().sort((a, b) => mid(b[2]) - mid(a[2])).map(o => `<div class="oth pay ${o[4]}${o[5] ? " main" : ""}"><b>${o[0]}</b>` +
+      (o[2] ? `<div class="pay-n"><strong>≈ ${kk(o[2])} тыс. $</strong><small>в год</small></div><span class="pay-l">${esc(o[1])} · ≈ ${rub(o[2])} тыс. ₽ в месяц</span>` : `<span class="pay-l">Надёжных цифр нет</span>`) +
+      `<em>${esc(o[3])}</em></div>`).join("");
+    const D = W.degree; $("#degree").innerHTML = `<h3>${esc(D.h)}</h3>${D.p.map(t => `<p>${t}</p>`).join("")}<p class="cc-w">${esc(D.todo)}</p>`;
     $("#srcNote").textContent = W.note;
   }
   $("#countries").addEventListener("click", e => { const h = e.target.closest(".cc-h"); if (h) h.parentElement.classList.toggle("open"); });
