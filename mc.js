@@ -72,7 +72,14 @@
   const tk = a => `<span class="m-tk" aria-hidden="true">${a.slice().sort((x, y) => y.on - x.on).map((x, i) => `<i${x.on ? ' class="on"' : ""} style="--i:${i}"></i>`).join("")}</span>`;
   const TAB = { eng: "eng", job: "jobs", money: "money", docs: "docs", cert: "me" };
 
-  function dest() { const m = main(); $("#mcDest").innerHTML = C.map((c, i) => `<button data-mc="pick" data-i="${i}" class="${i === sel ? "on" : ""}"><img src="${c.img}" alt="" loading="lazy" style="object-position:${c.pos}"><b>${c.n}</b><small>${kms(c)}${i === m ? ", основное" : ""}</small></button>`).join(""); $("#mcDir").textContent = C[m].n; }
+  function dest() { const m = main(); $("#mcDest").innerHTML = C.map((c, i) => `<button data-mc="pick" data-i="${i}" class="${i === sel ? "on" : ""}"><img src="${c.img}" alt="" loading="lazy" style="object-position:${c.pos}"><b>${c.n}</b><small>${kms(c)}${i === m ? ", основное" : ""}</small></button>`).join(""); $("#mcDir").textContent = C[m].n;
+    let box = $("#mcCountry"); if (!box) { box = document.createElement("section"); box.id = "mcCountry"; box.className = "m-country"; $(".m-h").after(box); }
+    const c = C[sel], w = wd(c);
+    box.innerHTML = `<header><div><h2>${c.n}: что делать</h2><p>${sel === m ? "Основное направление" : "Запасное направление"}${w.route ? ". " + esc(w.route) : ""}</p></div>${w.pay ? `<b>${esc(w.pay)}</b>` : ""}</header>` +
+      (w.facts ? `<dl>${w.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join("")}</dl>` : "") +
+      (w.steps ? `<ol>${w.steps.map(t => `<li>${t}</li>`).join("")}</ol>` : `<p class="m-note">Шагов для этой страны в плане нет.</p>`) +
+      (w.warn ? `<p class="m-warn">${w.warn}</p>` : "") +
+      `<p class="m-note">План по месяцам ниже общий для всех трёх стран.</p><div class="m-btns">${sel === m ? "" : `<button class="m-pri" data-mc="main">Сделать основным</button>`}<button class="m-sec" data-mc="tab" data-t="world">Открыть раздел «Страны»</button></div>`; }
   function render() { const R = calc(), { dims, phases, cur, mission: ms } = R; journal(R.T);
     $("#mcPh").innerHTML = `${cur.id} из 6<small>${cur.name}</small>`;
     $("#mcAll").innerHTML = R.all === null ? `—<small>в плане нет задач</small>` : `${R.all}%<small>среднее по четырём направлениям</small>`;
