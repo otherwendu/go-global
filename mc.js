@@ -103,7 +103,7 @@
   const curTab = () => { const b = $("#tabs button.on"); return b ? b.dataset.tab : "plan"; };
   function nav() { const t = curTab(); root.dataset.tab = t; const ico = k => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`, quick = [["plan", "Обзор"], ["world", "Страны"], ["eng", "Английский"], ["jobs", "Работа"]];
     $("#mcNav").innerHTML = quick.map(([k, n]) => `<button data-mc="tab" data-t="${k}" class="${k === t ? "on" : ""}">${ico(k)}<span>${n}</span></button>`).join("") + `<button data-mc="more" class="${quick.some(q => q[0] === t) ? "" : "on"}">${ico("more")}<span>Ещё</span></button>`;
-    $("#mcMore").innerHTML = `<h3>Все разделы</h3><div>${tabs.map(([k, n]) => `<button data-mc="tab" data-t="${k}" class="${k === t ? "on" : ""}">${k === "plan" ? "Обзор и план" : esc(n)}</button>`).join("")}</div><button class="m-sec" data-mc="close">Закрыть</button>`; }
+    $("#mcMore").innerHTML = `<h3>Все разделы</h3><div>${tabs.map(([k, n]) => `<button data-mc="tab" data-t="${k}" class="${k === t ? "on" : ""}">${k === "plan" ? "Обзор и план" : esc(n)}</button>`).join("")}</div><h3>Цвет оформления</h3><div class="m-throw">${thBtns()}</div><button class="m-sec" data-mc="close">Закрыть</button>`; }
   $("#tabs").addEventListener("click", () => setTimeout(nav, 0));
   $("#mcMore").addEventListener("click", e => { if (e.target.id === "mcMore") e.target.close(); });
 
@@ -114,8 +114,16 @@
     else if (a === "done") { S.tasks[b.dataset.id] = true; G.save(); if (window.FX) { try { const p = FX.mid(b); FX.sparks(p[0], p[1], 22); FX.play("ok"); } catch (x) {} } b.classList.add("ok"); setTimeout(() => { G.renderMonths(); G.renderHero(); }, 300); G.toast("Закрыто ✓"); }
     else if (a === "go") { const t = TAB[b.dataset.c]; if (t) G.gotoTab(t); else { const m = $("#months"); if (m) m.scrollIntoView({ behavior: "smooth" }); } }
     else if (a === "tab") { if ($("#mcMore").open) $("#mcMore").close(); const tb = $(`#tabs [data-tab="${b.dataset.t}"]`); if (tb) tb.click(); scrollTo(0, 0); }
+    else if (a === "theme") { const o = $("#mcMore").open; setTheme(+b.dataset.i); if (o && !$("#mcMore").open) $("#mcMore").showModal(); }
     else if (a === "more") $("#mcMore").showModal(); else if (a === "close") $("#mcMore").close(); });
 
+  /* ---------- цветовые темы ---------- */
+  const TH = [["Лагуна","#0E2528","#62D3C6","#F2B36B"],["Полночь","#0D1626","#6EA8FF","#FFB454"],["Закат","#1E1420","#FF8A5B","#FFD166"],["Янтарь","#15171A","#FFB000","#5CC8FF"],["Тайга","#101C14","#8BD450","#F4C95D"],["Бордо","#1F1014","#FF6B81","#FFC38B"],["Сирень","#151226","#A78BFA","#5EEAD4"],["Сталь","#121A20","#7DD3FC","#FCA5A5"],["Кофе","#1C1712","#E8B878","#7FD1C1"],["Карьер","#17181A","#FFD400","#FF7A3D"]];
+  const thNow = () => { const n = +root.dataset.th; return n >= 1 && n <= TH.length ? n : 1; };
+  const thBtns = () => TH.map((t, i) => `<button data-mc="theme" data-i="${i + 1}" class="${i + 1 === thNow() ? "on" : ""}" aria-pressed="${i + 1 === thNow()}"><i style="background:linear-gradient(135deg,${t[2]} 0 50%,${t[3]} 50% 100%);box-shadow:0 0 0 4px ${t[1]}"></i>${t[0]}</button>`).join("");
+  function themes() { let f = $("#mcThemes"); if (!f) { f = document.createElement("section"); f.id = "mcThemes"; f.className = "m-themes"; document.querySelector("main").after(f); }
+    f.innerHTML = `<h4>Цвет оформления</h4><div>${thBtns()}</div>`; const m = $('meta[name="theme-color"]'); if (m) m.content = TH[thNow() - 1][1]; }
+  function setTheme(n) { root.dataset.th = n; try { localStorage.setItem("gg-theme", n); } catch (e) {} themes(); nav(); G.toast("Тема: " + TH[n - 1][0]); }
   window.MC = { render };
-  root.dataset.look = "globe"; globe($("#mcGlobe")); dest(); render(); world(); nav();
+  root.dataset.look = "globe"; globe($("#mcGlobe")); dest(); render(); world(); nav(); themes();
 })();
