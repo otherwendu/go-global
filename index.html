@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-font="c">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0d11">
+<meta name="theme-color" content="#0E2528">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Go Global">
@@ -11,104 +11,64 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="inter-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="rubik-cyr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="mc.css?v=16">
 </head>
 <body>
-<div class="app" id="app">
 
-<!-- ===== БОКОВОЕ МЕНЮ (на телефоне — шторка «Ещё») ===== -->
-<aside class="side" id="side">
-  <div class="side-top">
-    <div class="brand"><span class="logo">GG</span><span class="brand-t"><b>Go Global</b><small>Career OS</small></span></div>
-    <button class="icon-btn side-tg" id="sideTg" aria-label="Свернуть меню" title="Свернуть меню"><i data-ic="chev"></i></button>
-    <button class="icon-btn side-x" id="sideX" aria-label="Закрыть меню"><i data-ic="x"></i></button>
+<!-- ===== HERO ===== -->
+<header class="m-hero" id="top">
+  <nav class="m-top"><div class="m-brand"><b>Go Global</b><span>Personal Career Expedition</span></div><button class="m-ghost" id="backupBtn" title="Резервная копия">Копия</button></nav>
+  <div class="m-h">
+    <div class="m-t"><h1>Your next chapter starts here.</h1><p class="m-lead">Личный маршрут к работе за рубежом и жизни в новой стране.</p></div>
+    <div class="m-globe"><canvas id="mcGlobe" aria-label="Глобус с маршрутами от Губкина"></canvas><p>Потяни, чтобы повернуть</p></div>
+    <div class="m-dest" id="mcDest"></div>
   </div>
-  <nav class="nav" id="tabs">
-    <div class="nav-g"><span class="nav-h">Обзор и план</span>
-      <button data-tab="home" class="on"><i data-ic="home"></i><span>Обзор</span></button>
-      <button data-tab="plan"><i data-ic="plan"></i><span>План</span></button>
-    </div>
-    <div class="nav-g"><span class="nav-h">Карьера</span>
-      <button data-tab="me"><i data-ic="me"></i><span>Профиль</span></button>
-      <button data-tab="pf"><i data-ic="pf"></i><span>Портфолио</span></button>
-      <button data-tab="jobs"><i data-ic="jobs"></i><span>Работа</span></button>
-      <button data-tab="cv"><i data-ic="cv"></i><span>Резюме</span></button>
-      <button data-tab="int"><i data-ic="int"></i><span>Собеседование</span></button>
-    </div>
-    <div class="nav-g"><span class="nav-h">Подготовка</span>
-      <button data-tab="eng"><i data-ic="eng"></i><span>Английский</span></button>
-      <button data-tab="words"><i data-ic="words"></i><span>Глоссарий</span></button>
-    </div>
-    <div class="nav-g"><span class="nav-h">Переезд</span>
-      <button data-tab="world"><i data-ic="world"></i><span>Страны</span></button>
-      <button data-tab="money"><i data-ic="money"></i><span>Деньги</span></button>
-      <button data-tab="docs"><i data-ic="docs"></i><span>Документы</span></button>
-      <button data-tab="risk"><i data-ic="risk"></i><span>Риски</span></button>
-    </div>
-  </nav>
-  <div class="side-foot">
-    <div class="lookrow"><span>Тема</span><button data-look-btn="board" title="Графит">Графит</button><button data-look-btn="paper" title="Глубокий синий">Navy</button><button data-look-btn="hivis" title="Янтарный акцент">Цех</button></div>
-    <button class="side-btn" id="sndBtn">🔊 Звук нажатий: вкл</button>
-  </div>
-</aside>
-<div class="scrim" id="scrim"></div>
-
-<div class="main">
-<header class="topbar">
-  <div class="tb-l"><span class="logo sm">GG</span><div class="tb-t"><b id="pgTitle">Обзор</b><small id="pgSub">From Gubkin to the World</small></div></div>
-  <div class="tb-r"><button class="tb-chip" data-tab="home" id="topDays" title="До вылета"></button><button class="btn ghost sm" id="backupBtn" title="Резервная копия"><i data-ic="backup"></i><span>Копия</span></button></div>
+  <dl class="m-facts">
+    <div><dt>Направление</dt><dd id="mcDir">—</dd></div>
+    <div><dt>Этап</dt><dd id="mcPh">—</dd></div>
+    <div><dt id="daysLbl">дней до вылета</dt><dd><span id="daysLeft">—</span><small><span id="depTxt">—</span> <label class="m-chg" id="passStub">изменить<input type="date" id="targetDate" aria-label="Дата вылета"></label></small></dd></div>
+    <div><dt>Готовность</dt><dd id="mcAll">—</dd></div>
+  </dl>
+  <div hidden><i id="cdFill"></i><i id="cdPlane"></i><span id="cdFrom"></span><b id="totalPct"></b><span id="engHours"></span><b id="pfCnt"></b></div>
 </header>
+
+<!-- ===== TABS ===== -->
+<div class="tabs" id="tabs">
+  <button data-tab="plan" class="on">План</button>
+  <button data-tab="world">Страны</button>
+<button data-tab="me">Профиль</button>
+  <button data-tab="eng">Английский</button>
+  <button data-tab="jobs">Работа</button>
+  <button data-tab="pf">Портфолио</button>
+<button data-tab="money">Деньги</button>
+  <button data-tab="docs">Документы</button>
+  <button data-tab="cv">Резюме</button>
+  <button data-tab="int">Собеседование</button>
+  <button data-tab="words">Глоссарий</button>
+  <button data-tab="risk">Риски</button>
+</div>
 
 <main>
 
-<!-- ===== ОБЗОР ===== -->
-<section class="tab on" id="tab-home">
-  <div class="hero" id="top">
-    <canvas id="globe" aria-hidden="true"></canvas>
-    <div class="hero-in">
-      <div class="eyebrow">Heavy Equipment Mechanic · International</div>
-      <h1>From Gubkin to the <span class="sun">World</span></h1>
-      <p class="lead">Цель — переезд и работа механиком тяжёлой техники за границей: Канада, Австралия или Новая Зеландия.</p>
-      <div class="cd" id="cd">
-        <div class="cd-top">
-          <div class="cd-num" id="daysLeft">—</div>
-          <div class="cd-t"><b id="daysLbl">дней до вылета</b><span id="depTxt">—</span>
-            <label class="cd-chg" id="passStub">изменить дату ›<input type="date" id="targetDate" aria-label="Дата вылета"></label></div>
-        </div>
-        <div class="cd-track" id="cdTrack"><i id="cdFill"></i><svg id="cdPlane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
-        <div class="cd-ends"><span>Губкин · <span id="cdFrom"></span></span><span class="cd-dest" id="cdDest"><b class="flapb" id="destCode">YYC</b> <span id="destCity">Калгари</span></span></div>
-      </div>
+<!-- ===== ПЛАН ===== -->
+<section class="tab on" id="tab-plan">
+  <div id="mcDash" class="mc"></div>
+  <div class="grid2 ringrow">
+    <div class="card segcard">
+      <div class="row between nomt"><h3 class="nomb">Закрыто до переезда</h3><span class="tag" id="segPill"></span></div>
+      <div id="segBox"></div>
     </div>
-  </div>
-
-  <div class="kpis">
-    <button class="kpi-t" data-tab="plan"><span class="kpi-l"><i data-ic="plan"></i>План</span><b id="totalPct">0%</b><div class="bar"><i id="dPlanBar"></i></div><small id="dPlanSub">выполнено</small></button>
-    <button class="kpi-t" data-tab="eng"><span class="kpi-l"><i data-ic="eng"></i>Английский</span><b><span id="engHours">0</span> ч</b><div class="bar"><i id="dEngBar"></i></div><small id="dEngSub">из 450 ч</small></button>
-    <button class="kpi-t" data-tab="money"><span class="kpi-l"><i data-ic="money"></i>Накопления</span><b id="dSav">0 ₽</b><div class="bar"><i id="dSavBar"></i></div><small id="dSavSub">из 800 000 ₽</small></button>
-    <button class="kpi-t" data-tab="jobs"><span class="kpi-l"><i data-ic="jobs"></i>Отклики</span><b id="dApps">0</b><div class="bar"><i id="dAppsBar"></i></div><small id="dAppsSub">0 из 20 за неделю</small></button>
-    <button class="kpi-t" data-tab="pf"><span class="kpi-l"><i data-ic="pf"></i>Портфолио</span><b id="pfCnt">0</b><div class="bar"><i id="dPfBar"></i></div><small id="dPfSub">работ готово</small></button>
-  </div>
-
-  <div class="dash2">
-    <div class="card stage-now" id="dashStage"></div>
     <div class="card steps-card">
-      <div class="row between nomt"><h3 class="nomb">Следующие действия</h3><span class="muted small">нажми — закроется</span></div>
+      <div class="row between nomt"><h3 class="nomb">Ближайшие шаги</h3><span class="muted small">тапни — закроется</span></div>
       <div id="nextSteps"></div>
     </div>
   </div>
 
-  <div class="card segcard">
-    <div class="row between nomt"><h3 class="nomb">Закрыто до переезда</h3><span class="tag" id="segPill"></span></div>
-    <div id="segBox"></div>
-  </div>
-</section>
-
-<!-- ===== ПЛАН ===== -->
-<section class="tab" id="tab-plan">
-  <div class="sec-head">
+  <div class="sec-head m-oldroute">
     <h2>Маршрут</h2>
-    <p>Шесть этапов от сегодня до паспорта, с которым открыт весь мир. Каждый следующий опирается на предыдущий.</p>
+    <p>Шесть этапов от сегодня до паспорта, с которым открыт весь мир.</p>
   </div>
   <div class="route" id="route"></div>
 
@@ -116,7 +76,7 @@
     <h2>По месяцам</h2>
     <p>Отмечай галочки — прогресс сохраняется на этом устройстве. Незакрытое из прошлых месяцев само переезжает в текущий.</p>
   </div>
-  <div class="row nomt editbar"><button class="pill" id="editBtn">Править план</button><span class="muted small" id="editHint"></span><span class="spacer"></span><button class="pill ghost" id="resetPlan" hidden>Вернуть исходный план</button></div>
+  <div class="row nomt editbar"><button class="pill" id="editBtn">✏️ Править план</button><span class="muted small" id="editHint"></span><span class="spacer"></span><button class="pill ghost" id="resetPlan" hidden>Вернуть исходный план</button></div>
   <div class="filters" id="filters"></div>
   <div class="months" id="months"></div>
 
@@ -129,6 +89,7 @@
 
 <!-- ===== СТРАНЫ ===== -->
 <section class="tab" id="tab-world">
+<div id="mcWorld" class="mc"></div>
 <div class="sec-head">
 <h2>Куда реально уехать</h2>
 <p>По порядку твоего приоритета. Везде схема одна: работодатель даёт оффер и оформляет разрешение, ты приезжаешь по рабочей визе, ПМЖ потом.</p>
@@ -181,6 +142,7 @@
 </ul>
 </div>
 </section>
+<div id="pfPrint"></div>
 <dialog id="pfView"><img id="pfViewImg" alt=""><button class="pill ghost" id="pfViewX">Закрыть</button></dialog>
 
 <!-- ===== ПРОФИЛЬ ===== -->
@@ -245,7 +207,6 @@
     <p>Полчаса утром, час вечером — около 45 часов в месяц. К мартовскому IELTS набирается около 130 часов: на 4.0–5.0 для рабочей визы этого хватает, если не пропускать. К июньской пересдаче будет 270 часов, там цель 6.0+ для ПМЖ.</p>
   </div>
 
-  <div class="stats" id="engStats"></div>
   <div class="card">
     <h3>Часы</h3>
     <div class="bar big"><i id="engBar"></i></div>
@@ -273,7 +234,7 @@
     </div>
     <div id="bandBox"></div>
     <canvas id="testChart" height="220"></canvas>
-    <div class="legend"><span><i style="background:#4c8dff"></i>Listening</span><span><i style="background:#a78bfa"></i>Reading</span><span><i style="background:#f0a93b"></i>Writing</span><span><i style="background:#3ecf8e"></i>Speaking</span><span class="dash">— 5.0 виза · 6.0 ПМЖ · 7.0 мечта</span></div>
+    <div class="legend"><span><i style="background:#0284c7"></i>Listening</span><span><i style="background:#7c3aed"></i>Reading</span><span><i style="background:#ea580c"></i>Writing</span><span><i style="background:#059669"></i>Speaking</span><span class="dash">— 5.0 виза · 6.0 ПМЖ · 7.0 мечта</span></div>
     <div id="testList" class="list"></div>
   </div>
 
@@ -321,7 +282,6 @@
   <div class="card">
     <h3>Работодатели</h3>
     <p class="muted">Только те, кто может спонсировать. Кадровые агентства с наймом в аренду (labour hire) спонсировать обычно не могут — не трать на них время.</p>
-    <div class="crm-bar"><input type="search" id="crmQ" placeholder="Поиск по компании или заметке…" autocomplete="off"><div class="chips-f" id="crmF"></div></div>
     <div id="crm" class="crm"></div>
     <div class="row add">
       <input id="newEmp" placeholder="Добавить компанию…">
@@ -354,7 +314,6 @@
     <h2>Подушка на переезд</h2>
     <p>На вахте жильё и еда есть. Деньги нужны на старт, жизнь между сменами и первые недели до зарплаты.</p>
   </div>
-  <div class="stats" id="monKpi"></div>
 
   <div class="card">
     <h3>Копилка · цель <span id="pgGoalTxt">800 000</span> ₽</h3>
@@ -438,7 +397,6 @@
 </div>
 <div class="card">
 <div class="row between nomt"><h3 class="nomb">Чеклист</h3><span class="muted small" id="docCnt"></span></div>
-<div class="bar big"><i id="docBar"></i></div>
 <div id="docList" class="checks"></div>
 <div class="row add"><input id="newDoc" placeholder="Добавить документ…"><button class="pill" id="addDoc">+ Добавить</button></div>
 </div>
@@ -550,8 +508,6 @@ Aleksandr [Surname]
     <h2>Собеседование</h2>
     <p>Отрабатывай вслух. Нажми на вопрос — увидишь подсказку. Отметь «готов», когда отвечаешь уверенно.</p>
   </div>
-  <div class="card qtop"><div class="row between nomt"><h3 class="nomb">Готовность</h3><span class="muted small" id="qCnt"></span></div><div class="bar big"><i id="qBar"></i></div>
-    <div class="row"><div class="chips-f" id="qF"></div><span class="spacer"></span><button class="pill" id="qRnd">Случайный вопрос</button></div></div>
   <div id="qList" class="qlist"></div>
 </section>
 
@@ -561,9 +517,7 @@ Aleksandr [Surname]
     <h2>Технический глоссарий</h2>
     <p>Слова, которые будут на собеседовании и на смене. Отметь выученные.</p>
   </div>
-  <div class="card wtop"><div class="row between nomt"><input type="search" id="wSearch" placeholder="Поиск по-русски или по-английски…" autocomplete="off"><span id="wCount" class="muted small"></span></div>
-    <div class="bar big"><i id="wBar"></i></div>
-    <div class="chips-f" id="wCats"></div><div class="chips-f" id="wFlt"></div></div>
+  <div class="row"><input id="wSearch" placeholder="Поиск…"><span class="spacer"></span><span id="wCount" class="muted"></span></div>
   <div id="wList" class="words"></div>
 </section>
 
@@ -585,20 +539,13 @@ Aleksandr [Surname]
   </section>
 
 </main>
-<footer class="foot"><span>See you out there</span><span class="muted">Данные хранятся только в этом браузере</span></footer>
-</div>
-</div>
 
-<!-- ===== НИЖНЯЯ НАВИГАЦИЯ (телефон) ===== -->
-<nav class="bnav" id="bnav">
-  <button data-tab="home" class="on"><i data-ic="home"></i><span>Обзор</span></button>
-  <button data-tab="plan"><i data-ic="plan"></i><span>План</span></button>
-  <button data-tab="jobs"><i data-ic="jobs"></i><span>Работа</span></button>
-  <button data-tab="eng"><i data-ic="eng"></i><span>Английский</span></button>
-  <button id="moreBtn"><i data-ic="more"></i><span>Ещё</span></button>
-</nav>
-
-<div id="pfPrint"></div>
+<footer>
+<div class="foot-photo">
+<p class="foot-big">See you out there 🌍</p>
+<button class="pill" id="sndBtn">🔊 Звук нажатий: вкл</button>
+</div>
+</footer>
 
 <dialog id="backup">
 <h3>Резервная копия</h3>
@@ -614,10 +561,14 @@ Aleksandr [Surname]
 </div>
 </dialog>
 
+<nav id="mcNav" aria-label="Разделы"></nav>
+<dialog id="mcMore"></dialog>
 <div class="toast" id="toast"></div>
 
 <script src="data.js?v=16"></script>
 <script src="fx.js?v=16"></script>
 <script src="app.js?v=16"></script>
+<script src="land.js?v=16"></script>
+<script src="mc.js?v=16"></script>
 </body>
 </html>

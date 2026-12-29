@@ -4,8 +4,6 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const KEY = "oz-plan-v1";
-  /* в кэше могла остаться старая страница без новой разметки: один раз перезагружаем, данные не трогаем */
-  if (!document.getElementById("sideTg")) { let once = false; try { once = !sessionStorage.getItem("gg-rl"); sessionStorage.setItem("gg-rl", "1"); } catch (e) {} if (once) location.reload(); return; }
 
   /* ---------- state ---------- */
   const S = Object.assign({
@@ -26,58 +24,19 @@
   const todayISO = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1800); }
 
-  /* ---------- иконки: один набор линейных значков на весь интерфейс ---------- */
-  const IC = {
-    home: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
-    plan: '<path d="M4 6h10M4 12h16M4 18h7"/><circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="2"/>',
-    me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.600 8 7"/>',
-    pf: '<rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
-    jobs: '<rect x="3" y="7" width="18" height="13" rx="2.500"/><path d="M9 7V5.500A1.500 1.500 0 0 1 10.500 4h3A1.500 1.500 0 0 1 15 5.500V7M3 13h18"/>',
-    cv: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
-    int: '<path d="M21 12a8 8 0 0 1-11.800 7L4 20l1.200-4.500A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h3"/>',
-    eng: '<path d="M4 5h9M8.500 3v2M6 5c.5 4 3 7 6.500 8.500M11 5c-.5 4-3 7-7 8.500"/><path d="M13 21l4-9 4 9M14.500 18h5"/>',
-    words: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h13v-4M9 8h6M9 12h4"/>',
-    world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.800 3 2.800 15 0 18M12 3c-2.800 3-2.800 15 0 18"/>',
-    money: '<rect x="3" y="6" width="18" height="13" rx="2.500"/><path d="M3 10h18M16 14.500h2"/>',
-    docs: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.500h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-    risk: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.500M12 17.500v.01"/>',
-    more: '<circle cx="5" cy="12" r="1.400"/><circle cx="12" cy="12" r="1.400"/><circle cx="19" cy="12" r="1.400"/>',
-    backup: '<path d="M12 4v11M8 8l4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/>',
-    chev: '<path d="M14 6l-6 6 6 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
-    check: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>'
-  };
-  const ic = k => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k] || ""}</svg>`;
-  $$("[data-ic]").forEach(el => { el.outerHTML = ic(el.dataset.ic); });
-
-  /* ---------- навигация: боковое меню, нижняя панель и шторка «Ещё» переключают одни и те же разделы ---------- */
-  const TABS = { home: ["Обзор", "From Gubkin to the World"], plan: ["План", "Маршрут и задачи по месяцам"], me: ["Профиль", "Опыт, образование, сертификаты"], pf: ["Портфолио", "Работы с фото на английском"], jobs: ["Работа", "Отклики и работодатели"], cv: ["Резюме", "Шаблоны для LinkedIn и писем"], int: ["Собеседование", "Вопросы и подсказки"], eng: ["Английский", "Часы, тесты, IELTS"], words: ["Глоссарий", "Технический английский"], world: ["Страны", "Канада, Австралия, Новая Зеландия"], money: ["Деньги", "Копилка и прогноз"], docs: ["Документы", "Чеклист, переводы, апостили"], risk: ["Риски", "Что может пойти не так и план Б"] };
-  const UI_KEY = "gg-ui", UI = Object.assign({ side: 1 }, safeParse(localStorage.getItem(UI_KEY)));
-  const keepUI = () => { try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); } catch (e) {} };
-  const setSide = () => { $("#app").classList.toggle("mini", !UI.side); $("#sideTg").setAttribute("aria-label", UI.side ? "Свернуть меню" : "Развернуть меню"); $("#sideTg").title = UI.side ? "Свернуть меню" : "Развернуть меню"; };
-  setSide();
-  $("#sideTg").addEventListener("click", () => { UI.side = UI.side ? 0 : 1; keepUI(); setSide(); setTimeout(() => dispatchEvent(new Event("resize")), 260); });
-  const moreOpen = on => { document.body.classList.toggle("more-open", on); };
-  $("#moreBtn").addEventListener("click", () => moreOpen(!document.body.classList.contains("more-open")));
-  $("#scrim").addEventListener("click", () => moreOpen(false));
-  $("#sideX").addEventListener("click", () => moreOpen(false));
-  let curTab = "home";
-  function showTab(t, quiet) {
-    if (!TABS[t] || !$("#tab-" + t)) return;
-    curTab = t; moreOpen(false);
-    $$("[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === t));
-    $("#moreBtn").classList.toggle("on", !$(`#bnav [data-tab="${t}"]`));
-    $$(".tab").forEach(x => x.classList.toggle("on", x.id === "tab-" + t));
-    $("#pgTitle").textContent = TABS[t][0]; $("#pgSub").textContent = TABS[t][1]; document.body.dataset.page = t;
-    if (!quiet) scrollTo(0, 0);
-    const b = $(`#tabs [data-tab="${t}"]`); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest" });
-    if (t === "eng") drawChart();
-    if (t === "money") renderMoney();
-    if (t === "pf") renderPf();
-    if (t === "home") { renderHero(); dispatchEvent(new Event("resize")); }
-    try { sessionStorage.setItem("gg-tab", t); } catch (e) {}
-  }
-  const gotoTab = t => showTab(t);
-  document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) { gotoTab(g.dataset.goto); return; } const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
+  /* ---------- tabs ---------- */
+  function gotoTab(t) { const b = $(`#tabs [data-tab="${t}"]`); if (b) { b.click(); setTimeout(() => scrollTo({ top: $("#tabs").offsetTop, behavior: "smooth" }), 30); } }
+  document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) gotoTab(g.dataset.goto); });
+  $("#tabs").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    $$("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+    $$(".tab").forEach(t => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
+    b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    const top = $("#tabs").offsetTop; if (scrollY > top) scrollTo({ top, behavior: "smooth" });
+    if (b.dataset.tab === "eng") drawChart();
+    if (b.dataset.tab === "money") renderMoney();
+    if (b.dataset.tab === "pf") renderPf();
+  });
 
   /* ---------- themes ---------- */
   const THEMES = [
@@ -99,44 +58,14 @@
     if (t < "2030") return "2028-b";
     return "2030";
   }
-  /* месяцы плана раскладываются по шести этапам тем же правилом, каким выбирается текущий этап */
-  const phaseOf = id => id <= "2027-01" ? 0 : id <= "2027-03" ? 1 : id <= "2027-06" ? 2 : id <= "2027-08" ? 3 : id < "2030" ? 4 : 5;
-  const routeOpen = {};
-  function phaseStats() {
-    const cur = phaseOf(currentMonthId());
-    return P.phases.map((p, i) => {
-      const items = PM.filter(m => phaseOf(m.id) === i).flatMap(m => m.items), n = items.length, d = items.filter(it => S.tasks[it.id]).length;
-      const st = n && d === n ? "done" : i <= cur || d ? "doing" : "todo";
-      return { p, i, items, n, d, pct: n ? Math.round(d / n * 100) : 0, st, cur: i === cur, when: S.plan.when[i] || p.when };
-    });
-  }
-  const ST_TXT = { done: "Завершён", doing: "В процессе", todo: "Не начат" };
   function renderRoute() {
-    const PS = phaseStats();
-    $("#route").innerHTML = PS.map(x => {
-      const open = routeOpen[x.i] !== undefined ? routeOpen[x.i] : x.cur, left = x.items.filter(it => !S.tasks[it.id]);
-      return `<div class="stage ${x.st} ${x.cur ? "now" : ""} ${open ? "open" : ""}" data-ph="${x.i}">
-      <div class="st-rail"><span class="st-node">${x.st === "done" ? ic("check") : x.i + 1}</span></div>
-      <div class="st-body">
-        <button class="st-head" aria-expanded="${open}">
-          <span class="st-top"><span class="n">Этап ${x.i + 1}</span><span class="st-badge ${x.st}">${ST_TXT[x.st]}</span>${x.cur ? `<span class="st-badge cur">сейчас</span>` : ""}<span class="st-pct">${x.pct}%</span></span>
-          <h4>${x.p.title}</h4><p>${x.p.text}</p>
-          <span class="bar"><i style="width:${x.pct}%"></i></span>
-          <span class="st-meta"><span>${ic("clock")}${esc(x.when)}</span><span>${x.d} из ${x.n} задач</span>${x.i ? `<span class="dep">после этапа ${x.i}: ${esc(P.phases[x.i - 1].title)}</span>` : `<span class="dep">старт маршрута</span>`}</span>
-        </button>
-        ${EDIT ? `<label class="when-l">Сроки этапа<input class="when-in" data-ph="${x.i}" value="${esc(x.when)}"></label>` : ""}
-        <div class="st-tasks">${x.items.length ? x.items.map(it => taskRow(it, { carry: true, plain: true })).join("") : `<p class="muted small">Задач в плане нет.</p>`}${left.length ? "" : x.n ? `<p class="muted small st-ok">Все задачи этапа закрыты.</p>` : ""}</div>
-      </div></div>`;
-    }).join("");
+    const cm = currentMonthId();
+    const idx = cm <= "2027-01" ? 0 : cm <= "2027-03" ? 1 : cm <= "2027-06" ? 2 : cm <= "2027-08" ? 3 : cm < "2030" ? 4 : 5;
+    $("#route").innerHTML = P.phases.map((p, i) => `<div class="stage ${i === idx ? "now" : ""}" style="--k:${i}">
+      <div class="n">Этап ${i + 1}</div><h4>${p.title}</h4><p>${p.text}</p>${EDIT ? `<input class="when-in" data-ph="${i}" value="${esc(S.plan.when[i] || p.when)}">` : `<div class="when">${esc(S.plan.when[i] || p.when)}</div>`}</div>`).join("");
   }
 
-  $("#route").addEventListener("change", e => { const i = e.target.dataset.ph; if (i == null || !e.target.classList.contains("when-in")) return; const v = e.target.value.trim(); if (v && v !== P.phases[i].when) S.plan.when[i] = v; else delete S.plan.when[i]; save(); renderRoute(); renderHero(); });
-  $("#route").addEventListener("click", e => {
-    const task = e.target.closest(".task");
-    if (task) { e.preventDefault(); const id = task.dataset.id; S.tasks[id] = !S.tasks[id]; if (!S.tasks[id]) delete S.tasks[id]; save(); renderMonths(); renderHero(); if (window.FX) FX.play(S.tasks[id] ? "ok" : "off"); return; }
-    const h = e.target.closest(".st-head"); if (!h) return;
-    const st = h.closest(".stage"), i = st.dataset.ph; routeOpen[i] = !st.classList.contains("open"); st.classList.toggle("open", routeOpen[i]); h.setAttribute("aria-expanded", routeOpen[i]);
-  });
+  $("#route").addEventListener("change", e => { const i = e.target.dataset.ph; if (i == null) return; const v = e.target.value.trim(); if (v && v !== P.phases[i].when) S.plan.when[i] = v; else delete S.plan.when[i]; save(); });
 
   /* ---------- months ---------- */
   const hash = str => { let h = 5381; for (let k = 0; k < str.length; k++) h = ((h << 5) + h + str.charCodeAt(k)) | 0; return (h >>> 0).toString(36); };
@@ -176,12 +105,12 @@
         <textarea class="et" rows="2">${esc(it.t)}</textarea>
         <div class="erow">${catSel(it.c, "ec")}<select class="em">${PM.map(m => `<option value="${m.id}" ${m.id === it.m ? "selected" : ""}>${esc(m.title)}</option>`).join("")}</select><button class="edel" aria-label="Удалить задачу">🗑</button></div></div>`;
     return `<label class="task ${on ? "on" : ""}" data-id="${it.id}"><input type="checkbox" ${on ? "checked" : ""}><span class="box"></span>
-          <span class="t"><span class="cat" style="background:${cat.color}26;color:${cat.color}">${cat.name}</span>${opts.carry && !opts.plain ? `<span class="cat from">из: ${esc(it.from)}</span>` : ""}${esc(it.t)}</span></label>`;
+          <span class="t"><span class="cat" style="background:${cat.color}26;color:${cat.color}">${cat.name}</span>${opts.carry ? `<span class="cat from">из: ${esc(it.from)}</span>` : ""}${esc(it.t)}</span></label>`;
   }
   let PM = [];
   function renderMonths() {
     const cm = currentMonthId(); PM = planMonths();
-    $("#editBtn").textContent = EDIT ? "Готово" : "Править план";
+    $("#editBtn").textContent = EDIT ? "✓ Готово" : "✏️ Править план";
     $("#editBtn").classList.toggle("on", EDIT);
     $("#resetPlan").hidden = !EDIT;
     $("#editHint").textContent = EDIT ? "открой месяц · меняй текст, категорию, месяц · 🗑 убрать" : "";
@@ -257,11 +186,10 @@
   });
   function updateTotals() {
     let n = 0, d = 0; PM.forEach(m => { const s = monthStats(m); n += s.n; d += s.d; });
-    const pc = n ? Math.round(d / n * 100) : 0;
-    $("#totalPct").textContent = pc + "%"; $("#dPlanBar").style.width = pc + "%"; $("#dPlanSub").textContent = `${d} из ${n} задач`;
+    $("#totalPct").textContent = (n ? Math.round(d / n * 100) : 0) + "%";
   }
   function confetti() {
-    const cols = ["#4c8dff", "#f0a93b", "#3ecf8e", "#8fb8ff", "#ffd28a", "#fff"];
+    const cols = ["#facc15", "#f97316", "#e11d48", "#34d399", "#38bdf8", "#fff"];
     for (let i = 0; i < 70; i++) {
       const c = document.createElement("i"); c.className = "confetti";
       c.style.left = Math.random() * 100 + "vw"; c.style.background = cols[i % cols.length];
@@ -285,7 +213,6 @@
     $("#cdFrom").textContent = P.start.slice(8) + "." + P.start.slice(5, 7) + "." + P.start.slice(2, 4);
     const dt = $("#depTxt"); if (dt) dt.textContent = S.target ? dLong(S.target) : "—";
     $("#daysLbl").textContent = isNaN(d) || d <= 0 ? "до вылета" : plural(d, "день", "дня", "дней") + " до вылета";
-    $("#topDays").textContent = isNaN(d) ? "" : d > 0 ? `${d} ${plural(d, "день", "дня", "дней")} до вылета` : "время вылета";
   }
   const why = $("#why"); why.value = S.why; why.addEventListener("input", () => { S.why = why.value; save(); });
 
@@ -324,12 +251,9 @@
       const d = new Date(start); d.setDate(start.getDate() + i);
       const k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
       const h = S.eng[k] || 0, a = h ? Math.min(1, .25 + h / 2.5) : 0;
-      cells.push(`<i title="${k}: ${h} ч" style="${h ? `background:rgba(76,141,255,${a})` : ""}"></i>`);
+      cells.push(`<i title="${k}: ${h} ч" style="${h ? `background:rgba(6,182,212,${a})` : ""}"></i>`);
     }
     $("#heat").innerHTML = cells.join("");
-    const m0 = mondayISO(), wk = Object.entries(S.eng).filter(([k]) => k >= m0).reduce((a, [, v]) => a + v, 0), days = Object.values(S.eng).filter(v => v > 0).length, n1 = x => String(Math.round(x * 10) / 10).replace(".", ",");
-    $("#engStats").innerHTML = [[n1(t) + " ч", "всего из " + GOAL], [n1(wk) + " ч", "за эту неделю"], [engStreak() + " " + plural(engStreak(), "день", "дня", "дней"), "серия подряд"], [days ? n1(t / days) + " ч" : "—", "в среднем за день занятий"]].map(([k, l]) => `<div class="stat"><b>${k}</b><span>${l}</span></div>`).join("");
-    $("#dEngBar").style.width = Math.min(100, t / GOAL * 100) + "%"; $("#dEngSub").textContent = `из ${GOAL} ч · ${Math.round(Math.min(100, t / GOAL * 100))}%`;
   }
   $$("[data-add]").forEach(b => b.addEventListener("click", () => {
     const k = todayISO(), v = +b.dataset.add; S.eng[k] = (S.eng[k] || 0) + v; S.engLog.push([k, v]); save(); renderEng(); renderHero(); toast("+" + v + " ч английского 💪");
@@ -353,7 +277,7 @@
   }
   function renderBands() {
     const t = S.tests[S.tests.length - 1]; if (!t) { $("#bandBox").innerHTML = ""; return; }
-    const B = [["L", "Listening", "#4c8dff"], ["R", "Reading", "#a78bfa"], ["W", "Writing", "#f0a93b"], ["S", "Speaking", "#3ecf8e"]];
+    const B = [["L", "Listening", "#0284c7"], ["R", "Reading", "#7c3aed"], ["W", "Writing", "#ea580c"], ["S", "Speaking", "#059669"]];
     const min = Math.min(t.L, t.R, t.W, t.S), weak = B.find(b => t[b[0]] === min);
     $("#bandBox").innerHTML = `<div class="bands">${B.map(([k, n, c]) => `<div class="band ${t[k] === min && min < 6 ? "weak" : ""}"><span>${n}</span><div class="bt"><i style="width:${t[k] / 9 * 100}%;background:${c}"></i><em style="left:${6 / 9 * 100}%"></em></div><b>${t[k]}</b></div>`).join("")}</div>
       <p class="bandtip">${min >= 6 ? "✅ Все четыре части на 6.0+ — цель для ПМЖ закрыта." : `Слабое место — <b>${weak[1]}</b>: ${min}, до 6.0 не хватает ${(6 - min).toFixed(1).replace(".", ",")}. Ставь его в вечерние часы чаще остальных.`}${min < 5 ? " Для визы нужно минимум 5.0 по каждой части." : ""}</p>`;
@@ -364,34 +288,30 @@
     const dpr = Math.min(devicePixelRatio || 1, 3), W = cv.clientWidth, H = 220;
     cv.width = W * dpr; cv.height = H * dpr; const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const pad = { l: 30, r: 10, t: 10, b: 24 }, y = v => pad.t + (9 - v) / 6 * (H - pad.t - pad.b);
-    c.clearRect(0, 0, W, H); c.font = "11px Inter,-apple-system,system-ui"; c.fillStyle = "#7d8696";
-    for (let v = 3; v <= 9; v++) { c.strokeStyle = "rgba(255,255,255,.07)"; c.beginPath(); c.moveTo(pad.l, y(v)); c.lineTo(W - pad.r, y(v)); c.stroke(); c.fillText(v, 8, y(v) + 4); }
-    [[5, "#f0a93b"], [6, "#3ecf8e"], [7, "#a78bfa"]].forEach(([v, col]) => { c.strokeStyle = col; c.setLineDash([5, 5]); c.globalAlpha = .7; c.beginPath(); c.moveTo(pad.l, y(v)); c.lineTo(W - pad.r, y(v)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; });
-    const T = S.tests; if (!T.length) { c.fillStyle = "#7d8696"; c.fillText("Добавь первый пробный тест — здесь появится график", pad.l + 10, H / 2); return; }
+    c.clearRect(0, 0, W, H); c.font = "11px -apple-system,system-ui"; c.fillStyle = "#5b7385";
+    for (let v = 3; v <= 9; v++) { c.strokeStyle = "rgba(15,42,58,.08)"; c.beginPath(); c.moveTo(pad.l, y(v)); c.lineTo(W - pad.r, y(v)); c.stroke(); c.fillText(v, 8, y(v) + 4); }
+    [[5, "#f59e0b"], [6, "#10b981"], [7, "#ec4899"]].forEach(([v, col]) => { c.strokeStyle = col; c.setLineDash([5, 5]); c.globalAlpha = .7; c.beginPath(); c.moveTo(pad.l, y(v)); c.lineTo(W - pad.r, y(v)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; });
+    const T = S.tests; if (!T.length) { c.fillStyle = "#5b7385"; c.fillText("Добавь первый пробный тест — здесь появится график", pad.l + 10, H / 2); return; }
     const x = i => T.length === 1 ? (W / 2) : pad.l + 10 + i / (T.length - 1) * (W - pad.l - pad.r - 20);
-    [["L", "#4c8dff"], ["R", "#a78bfa"], ["W", "#f0a93b"], ["S", "#3ecf8e"]].forEach(([k, col]) => {
+    [["L", "#0284c7"], ["R", "#7c3aed"], ["W", "#ea580c"], ["S", "#059669"]].forEach(([k, col]) => {
       c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); T.forEach((t, i) => i ? c.lineTo(x(i), y(t[k])) : c.moveTo(x(i), y(t[k]))); c.stroke();
       c.fillStyle = col; T.forEach((t, i) => { c.beginPath(); c.arc(x(i), y(t[k]), 3.5, 0, 6.283); c.fill(); });
     });
-    c.fillStyle = "#7d8696"; T.forEach((t, i) => c.fillText(dru(t.d).slice(0, 5), x(i) - 14, H - 6));
+    c.fillStyle = "#5b7385"; T.forEach((t, i) => c.fillText(dru(t.d).slice(0, 5), x(i) - 14, H - 6));
   }
   addEventListener("resize", () => drawChart());
 
   /* ---------- jobs ---------- */
-  const STATUSES = [["", "—", "#5d6676"], ["look", "Изучаю", "#94a3b8"], ["sent", "Отклик", "#4c8dff"], ["reply", "Ответили", "#a78bfa"], ["int", "Собеседование", "#f0a93b"], ["offer", "Оффер 🎉", "#3ecf8e"], ["no", "Отказ", "#f2555a"]];
-  let crmQ = "", crmF = "all";
+  const STATUSES = [["", "—", "#64748b"], ["look", "Изучаю", "#94a3b8"], ["sent", "Отклик", "#38bdf8"], ["reply", "Ответили", "#a78bfa"], ["int", "Собеседование", "#f97316"], ["offer", "Оффер 🎉", "#34d399"], ["no", "Отказ", "#f43f5e"]];
   function allEmps() { return [...P.employers, ...S.custom]; }
   function renderCRM() {
-    const emps = allEmps(), stOf = e => (S.crm[e.n] || {}).st || "", q = crmQ.trim().toLowerCase();
-    $("#crmF").innerHTML = [["all", "Все", emps.length], ...STATUSES.map(s => [s[0] || "none", s[0] ? s[1].replace(" 🎉", "") : "Без статуса", emps.filter(e => stOf(e) === s[0]).length])].filter(x => x[0] === "all" || x[2] || x[0] === crmF).map(([k, n, c]) => `<button data-f="${k}" class="${crmF === k ? "on" : ""}">${n}<b>${c}</b></button>`).join("");
-    const shown = emps.filter(e => (crmF === "all" || (stOf(e) || "none") === crmF) && (!q || (e.n + " " + (e.t || "") + " " + ((S.crm[e.n] || {}).note || "")).toLowerCase().includes(q)));
-    $("#crm").innerHTML = shown.map((e, i) => {
+    $("#crm").innerHTML = allEmps().map((e, i) => {
       const c = S.crm[e.n] || {}, st = STATUSES.find(s => s[0] === (c.st || "")) || STATUSES[0];
       return `<div class="emp" style="--st:${st[2]}" data-n="${encodeURIComponent(e.n)}">
         <div><div class="n">${e.u ? `<a href="${e.u}" target="_blank" rel="noopener">${e.n} ↗</a>` : e.n}</div><div class="t">${e.t || "Своя компания"}</div></div>
         <select>${STATUSES.map(s => `<option value="${s[0]}" ${s[0] === (c.st || "") ? "selected" : ""}>${s[1]}</option>`).join("")}</select>
         <input placeholder="Заметка: контакт, дата отклика, вакансия…" value="${(c.note || "").replace(/"/g, "&quot;")}">${c.sentAt ? `<div class="sent">отклик ${dru(c.sentAt)}</div>` : ""}</div>`;
-    }).join("") || `<div class="empty">Никого не нашёл. Сбрось поиск или фильтр.</div>`;
+    }).join("");
     renderFunnel(); renderWeek();
     $("#coList").innerHTML = allEmps().map(e => `<option value="${esc(e.n)}">`).join("");
   }
@@ -419,8 +339,6 @@
     logApp(name, j); $("#quickCo").value = ""; $("#quickJob").value = ""; save(); renderCRM();
     const w = S.apps.filter(a => a.d >= mondayISO()).length; toast(w >= 20 ? "20 откликов за неделю — норма взята 🔥" : `Отклик №${w} на этой неделе 💪`);
   });
-  $("#crmQ").addEventListener("input", e => { crmQ = e.target.value; renderCRM(); });
-  $("#crmF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; crmF = b.dataset.f; renderCRM(); });
   $("#crm").addEventListener("change", e => {
     const row = e.target.closest(".emp"); if (!row) return; const n = decodeURIComponent(row.dataset.n);
     S.crm[n] = S.crm[n] || {};
@@ -435,7 +353,6 @@
   function renderFunnel() {
     const cnt = k => Object.values(S.crm).filter(c => c.st === k).length;
     const sent = ["sent", "reply", "int", "offer", "no"].reduce((s, k) => s + cnt(k), 0);
-    const wk = S.apps.filter(a => a.d >= mondayISO()).length; $("#dApps").textContent = S.apps.length; $("#dAppsSub").textContent = `${wk} из 20 за неделю`; $("#dAppsBar").style.width = Math.min(100, wk / 20 * 100) + "%";
     const data = [["Откликов", sent], ["Ответили", cnt("reply") + cnt("int") + cnt("offer")], ["Собеседований", cnt("int") + cnt("offer")], ["Офферов", cnt("offer")]];
     $("#funnel").innerHTML = data.map(([t, k]) => `<div class="funnel"><div class="k">${k}</div><div class="t">${t}</div></div>`).join("");
   }
@@ -534,11 +451,9 @@
     $("#pgResult").innerHTML = `<b>${fmt(tot)} ₽</b> из ${fmt(PG_GOAL)} ₽ · ${Math.round(Math.max(0, Math.min(100, tot / PG_GOAL * 100)))}%<br>` +
       `<span class="muted">На Bybit: ${fmt(usd)} $ ≈ ${fmt(usd * rate)} ₽${motoHeld() ? " · в мотоцикле: " + fmt(motoHeld()) + " ₽" : ""}. ${plan}</span>`;
     $("#pgBar").style.width = Math.max(0, Math.min(100, tot / PG_GOAL * 100)) + "%";
-    const pcS = Math.round(Math.max(0, Math.min(100, tot / PG_GOAL * 100)));
-    $("#dSav").textContent = fmt(tot) + " ₽"; $("#dSavBar").style.width = pcS + "%"; $("#dSavSub").textContent = `из ${fmt(PG_GOAL)} ₽ · ${pcS}%`;
     const dd = k => k.slice(8, 10) + "." + k.slice(5, 7) + "." + k.slice(2, 4);
     $("#pgList").innerHTML = S.piggy.log.map((e, i) => [e, i]).reverse().slice(0, 12).map(([e, i]) =>
-      `<div class="cost"><span>${dd(e[0])}${e[2] ? " · " + e[2].replace(/[<>&]/g, "") : ""}</span><b style="color:${e[1] > 0 ? "var(--ok)" : "var(--bad)"}">${e[1] > 0 ? "+" : "−"}${fmt(Math.abs(e[1]))} $ <button class="pg-del" data-del="${i}" aria-label="Удалить">×</button></b></div>`).join("");
+      `<div class="cost"><span>${dd(e[0])}${e[2] ? " · " + e[2].replace(/[<>&]/g, "") : ""}</span><b style="color:${e[1] > 0 ? "#059669" : "#e11d48"}">${e[1] > 0 ? "+" : "−"}${fmt(Math.abs(e[1]))} $ <button class="pg-del" data-del="${i}" aria-label="Удалить">×</button></b></div>`).join("");
   }
 
   function renderMoney() {
@@ -560,7 +475,6 @@
       row(`Откладываешь ${fmt(m)} ₽ (${fmt(salary())} зарплата + ${fmt(extra())} доп.) × ${n} мес${span}`, "+" + fmt(saved) + " ₽") +
       `</div><span class="muted">Нужно на сам старт: ${fmt(needRub)} ₽ (${fmt(needUsd)} $ + расходы в РФ). ${total >= needRub ? "✅ Хватает, сверху остаётся " + fmt(total - needRub) + " ₽" : "Не хватает " + fmt(needRub - total) + " ₽"}</span>`;
     $("#mBar").style.width = Math.max(0, Math.min(100, total / PG_GOAL * 100)) + "%";
-    $("#monKpi").innerHTML = [[fmt(piggyRub()) + " ₽", "накоплено сейчас"], [Math.round(Math.max(0, Math.min(100, piggyRub() / PG_GOAL * 100))) + "%", "от цели " + fmt(PG_GOAL) + " ₽"], [fmt(m) + " ₽", "откладываешь в месяц"], [fmt(total) + " ₽", "прогноз к вылету"]].map(([k, l]) => `<div class="stat"><b>${k}</b><span>${l}</span></div>`).join("");
     $("#costList").innerHTML = P.costs.map(c => `<div class="cost"><span>🇷🇺 ${c.n}</span><b>${fmt(c.rub)} ₽</b></div>`).join("") +
       P.costsUsd.map(c => `<div class="cost ${c.opt && !S.optAll ? "off" : ""}"><span>🌍 ${c.n}</span><b>${fmt(c.usd)} $ ≈ ${fmt(c.usd * rate)} ₽</b></div>`).join("");
     $("#costTotal").innerHTML = `Итого: <b>${fmt(needRub)} ₽</b> ${S.optAll ? "(худший сценарий)" : "(работодатель платит визу и перелёт, инструмент даёт)"}`;
@@ -577,12 +491,12 @@
     while (S.eng[key(d)] > 0) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
-  function renderHero() { try { renderHeroInner(); const pc = $("#pfCnt"); if (pc) pc.textContent = S.pf.length; } catch (e) { console.error(e); } }
+  function renderHero() { try { renderHeroInner(); const pc = $("#pfCnt"); if (pc) pc.textContent = S.pf.length; } catch (e) { console.error(e); }  if (window.MC) { try { MC.render(); } catch (e) { console.error(e); } } }
   function renderHeroInner() {
     // closed ring
     PM = planMonths();
     const tgt = (S.target || P.defaultTarget).slice(0, 7), cm = currentMonthId();
-    const GR = [["Документы", ["docs"], "#a78bfa"], ["Английский", ["eng"], "#4c8dff"], ["Работа", ["job"], "#f0a93b"], ["Деньги", ["money"], "#3ecf8e"], ["Прочее", ["cert", "body", "life"], "#8892a2"]];
+    const GR = [["Документы", ["docs"], "#b8692e"], ["Английский", ["eng"], "#2a7f8f"], ["Работа", ["job"], "#d4a14a"], ["Деньги", ["money"], "#9c4a68"], ["Прочее", ["cert", "body", "life"], "#3e5585"]];
     const items = PM.filter(m => m.id <= tgt).flatMap(m => m.items);
     const cats = GR.map(([n, ks, c]) => { const its = items.filter(it => ks.includes(it.c)); return [n, its.length, its.filter(it => S.tasks[it.id]).length, c]; });
     const tot2 = cats.reduce((s2, c) => s2 + c[1], 0), done = cats.reduce((s2, c) => s2 + c[2], 0);
@@ -593,24 +507,10 @@
       `</div><div class="sg-leg">` + C.map(([n, all, dn, col]) => `<span><i style="background:${col}"></i>${n} <b>${dn}/${all}</b></span>`).join("") + `</div>`;
     const cur = PM.find(m => m.id === cm); const cs = cur ? monthStats(cur) : { d: 0, n: 0 };
     $("#segPill").textContent = cur ? `${MON_SHORT_FULL(cur)} ${cs.d}/${cs.n}` : "";
-    // следующие действия: сначала хвосты прошлых месяцев, потом задачи текущего
+    // next steps
     const todo = cur ? [...cur.carry, ...cur.items.filter(it => !S.tasks[it.id])] : [];
-    const ymEnd = id => { if (!isYM(id)) return ""; const [y, m] = id.split("-").map(Number); return `до ${new Date(y, m, 0).getDate()} ${MON_GEN[m - 1]}`; };
-    const due = cur ? ymEnd(cur.id) : "";
-    $("#nextSteps").innerHTML = todo.slice(0, 5).map((it, i) => { const late = !!it.from, pr = late ? ["bad", "Просрочено"] : i < 2 ? ["hi", "Высокий"] : ["mid", "Обычный"];
-      return `<label class="step" data-id="${it.id}"><span class="dot"></span><span class="step-t"><b>${esc(it.t)}</b><span class="step-m"><em class="pr ${pr[0]}">${pr[1]}</em><span>${(P.cats[it.c] || P.cats.life).name}</span><span>${late ? "хвост из: " + esc(it.from) : due}</span></span></span></label>`; }).join("") ||
-      `<div class="empty">${cur ? "В этом месяце всё закрыто. Можно взять задачу из следующего." : "Задач нет."}</div>`;
-    // текущий этап
-    const PS = phaseStats(), x = PS.find(p => p.cur) || PS[0], nx = PS[x.i + 1];
-    $("#dashStage").innerHTML = `<div class="row between nomt"><span class="eyebrow sm">Текущий этап · ${x.i + 1} из ${PS.length}</span><span class="st-badge ${x.st}">${ST_TXT[x.st]}</span></div>
-      <h3>${x.p.title}</h3><p class="muted">${x.p.text}</p>
-      <div class="sn-prog"><div class="bar big"><i style="width:${x.pct}%"></i></div><b>${x.pct}%</b></div>
-      <div class="sn-meta"><span>${ic("clock")}${esc(x.when)}</span><span>${x.d} из ${x.n} задач</span></div>
-      ${cur ? `<div class="sn-next"><small>Главное в этом месяце · ${esc(cur.title)}</small><p>${esc(cur.hero)}</p></div>` : ""}
-      ${nx ? `<div class="sn-next dim"><small>Дальше · этап ${nx.i + 1}</small><p>${nx.p.title}: ${nx.p.text}</p></div>` : ""}
-      <button class="btn ghost sm" data-tab="plan">Открыть маршрут ${ic("arrow")}</button>`;
-    const span = P.months.filter(m => isYM(m.id) && m.id <= tgt).length;
-    $("#dPfBar").style.width = Math.min(100, span ? S.pf.length / span * 100 : 0) + "%"; $("#dPfSub").textContent = `из ${span} к вылету`;
+    $("#nextSteps").innerHTML = todo.slice(0, 3).map((it, i) => `<label class="step" data-id="${it.id}"><span class="dot ${i ? "o" : ""}"></span><span><b>${esc(it.t)}</b><span>${(P.cats[it.c] || P.cats.life).name}${it.from ? " · хвост из " + esc(it.from) : ""}</span></span></label>`).join("") ||
+      `<p class="mut">${cur ? "В этом месяце всё закрыто 🔥" : "Нет задач"}</p>`;
   }
   const MON_SHORT_FULL = m => (m.title.split(" ")[0] || "").toLowerCase();
   $("#nextSteps").addEventListener("click", e => {
@@ -633,8 +533,7 @@
       return `<div class="doc ${S.docs[k] ? "on" : ""}" data-i="${k}"><label class="task ${S.docs[k] ? "on" : ""}"><input type="checkbox"><span class="box"></span><span class="t">${esc(t)}</span><button class="x" data-rm="${k}" aria-label="Убрать">×</button></label>
         ${needA || needT ? `<div class="dst">${needA ? `<button data-st="a" class="${st.a ? "on" : ""}">${st.a ? "✓ " : ""}апостиль</button>` : ""}${needT ? `<button data-st="t" class="${st.t ? "on" : ""}">${st.t ? "✓ " : ""}перевод</button>` : ""}${needA ? `<span>${esc(d[1])}</span>` : ""}</div>` : ""}</div>`;
     }).join("");
-    const dn = list.filter(d => S.docs[dkey(d)]).length;
-    $("#docCnt").textContent = `${dn} из ${list.length} готово`; $("#docBar").style.width = (list.length ? dn / list.length * 100 : 0) + "%";
+    $("#docCnt").textContent = `${list.filter(d => S.docs[dkey(d)]).length} / ${list.length}`;
     const sum = $("#docSum"); if (sum) sum.innerHTML = `<div class="kpi"><div class="k">${trD}/${tr}</div><div class="t">переводов готово</div></div><div class="kpi"><div class="k">${apD}/${ap}</div><div class="t">апостилей готово</div></div><div class="kpi"><div class="k">${fmt(ap * 2500)} ₽</div><div class="t">пошлина за апостили</div></div>`;
   }
   $("#docList").addEventListener("click", e => {
@@ -651,18 +550,11 @@
   function renderWorld() {
     const W = P.world; if (!W) return;
     $("#verdict").innerHTML = `<h3>${esc(W.verdict.h)}</h3>${W.verdict.p.map(t => `<p>${t}</p>`).join("")}`;
-    const fact = (c, k) => { const f = c.facts.find(x => x[0] === k); return f ? f[1] : ""; }, mx = Math.max(...W.main.map(c => c.cmp.usd[1]));
-    const SPD = [["ok", "Быстрый вход"], ["w", "Средний"], ["bad", "Долгий"]];
-    $("#countries").innerHTML = W.main.map((c, i) => { const m = c.cmp, sp = SPD[m.speed - 1];
-      const rowc = (k, v, cl) => `<div class="cmp-r ${cl || ""}"><small>${k}</small><span>${v}</span></div>`;
-      return `<article class="cc">
-      <header class="cc-h"><span class="cc-f">${c.flag}</span><div><h3>${esc(c.name)}</h3><p>${esc(c.route)}</p></div><span class="st-badge ${sp[0] === "ok" ? "done" : sp[0] === "w" ? "doing" : "late"}">${sp[1]}</span></header>
-      <div class="cc-pay"><small>Зарплата механика</small><b>≈ ${m.usd[0]}–${m.usd[1]} тыс. $ в год</b><div class="bar big"><i style="margin-left:${m.usd[0] / mx * 100}%;width:${(m.usd[1] - m.usd[0]) / mx * 100}%"></i></div><span>${esc(c.pay)}</span></div>
-      <div class="cmp">${rowc("Опыт", m.exp)}${rowc("Английский", fact(c, "Английский"))}${rowc("Рабочая виза", esc(c.route))}${rowc("Сложность входа", `<span class="meter s${m.speed}"><i></i><i></i><i></i></span>${m.hard}`)}${rowc("ПМЖ потом", m.pr)}</div>
-      <button class="cc-more" aria-expanded="false">Сроки, шаги и подводные камни ${ic("chev")}</button>
+    $("#countries").innerHTML = W.main.map((c, i) => `<article class="cc ${i ? "" : "open"}">
+      <header class="cc-h"><span class="cc-n">${i + 1}</span><span class="cc-f">${c.flag}</span><div><h3>${esc(c.name)}</h3><p>${esc(c.route)}</p></div><b class="cc-pay">${esc(c.pay)}</b></header>
       <div class="cc-b"><div class="cc-facts">${c.facts.map(([k, v, cl]) => `<div class="${cl || ""}"><small>${esc(k)}</small><b>${v}</b></div>`).join("")}</div>
       <h4>Шаги</h4><ol class="steps">${c.steps.map(t => `<li>${t}</li>`).join("")}</ol>
-      ${c.warn ? `<p class="cc-w">${c.warn}</p>` : ""}</div></article>`; }).join("");
+      ${c.warn ? `<p class="cc-w">${c.warn}</p>` : ""}</div></article>`).join("");
     const rate = (typeof rateUsd === "function" && rateUsd()) || 80, kk = v => Array.isArray(v) ? v[0] + "–" + v[1] : v, mid = v => Array.isArray(v) ? (v[0] + v[1]) / 2 : v;
     const rub = v => { const f = x => Math.round(x * 1000 / 12 * rate / 10000) * 10; return Array.isArray(v) ? f(v[0]) + "–" + f(v[1]) : f(v); };
     $("#payList").innerHTML = W.pay.slice().sort((a, b) => mid(b[2]) - mid(a[2])).map(o => `<div class="oth pay ${o[4]}${o[5] ? " main" : ""}"><b>${o[0]}</b>` +
@@ -671,7 +563,7 @@
     const D = W.degree; $("#degree").innerHTML = `<h3>${esc(D.h)}</h3>${D.p.map(t => `<p>${t}</p>`).join("")}<p class="cc-w">${esc(D.todo)}</p>`;
     $("#srcNote").textContent = W.note;
   }
-  $("#countries").addEventListener("click", e => { const h = e.target.closest(".cc-more"); if (h) { const on = h.parentElement.classList.toggle("open"); h.setAttribute("aria-expanded", on); } });
+  $("#countries").addEventListener("click", e => { const h = e.target.closest(".cc-h"); if (h) h.parentElement.classList.toggle("open"); });
 
   /* ---------- портфолио: тексты в S.pf, фото в IndexedDB ---------- */
   const PF = {
@@ -771,50 +663,31 @@
   });
 
   /* ---------- interview ---------- */
-  let qF = "all", qOpen = {};
   function renderQ() {
     let g = "", h = "";
-    const groups = [...new Set(P.interview.map(q => q.g))], ready = P.interview.filter(q => S.q[hash(q.q)]).length;
-    $("#qCnt").textContent = `готов к ${ready} из ${P.interview.length}`; $("#qBar").style.width = (ready / P.interview.length * 100) + "%";
-    $("#qF").innerHTML = [["all", "Все"], ["todo", "Не готов"], ...groups.map(x => [x, x])].map(([k, n]) => `<button data-f="${esc(k)}" class="${qF === k ? "on" : ""}">${esc(n)}</button>`).join("");
     P.interview.forEach((q, i) => {
-      const qk = hash(q.q);
-      if (qF !== "all" && !(qF === "todo" ? !S.q[qk] : q.g === qF)) return;
       if (q.g !== g) { g = q.g; h += `<div class="qgroup">${g}</div>`; }
-      h += `<div class="q ${S.q[qk] ? "ok" : ""} ${qOpen[qk] ? "open" : ""}" data-i="${qk}"><div class="qh"><div class="qt">${q.q}</div><button class="ready">${S.q[qk] ? "готов ✓" : "готов?"}</button></div><div class="qa">${q.h}</div></div>`;
+      const qk = hash(q.q);
+      h += `<div class="q ${S.q[qk] ? "ok" : ""}" data-i="${qk}"><div class="qh"><div class="qt">${q.q}</div><button class="ready">${S.q[qk] ? "готов ✓" : "готов?"}</button></div><div class="qa">💡 ${q.h}</div></div>`;
     });
-    $("#qList").innerHTML = h || `<div class="empty">Здесь пусто: все вопросы этой группы отмечены готовыми.</div>`;
+    $("#qList").innerHTML = h;
   }
-  $("#qF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; qF = b.dataset.f; renderQ(); });
-  $("#qRnd").addEventListener("click", () => {
-    const pool = P.interview.filter(q => !S.q[hash(q.q)]); if (!pool.length) { toast("Все вопросы отмечены готовыми"); return; }
-    const q = pool[Math.floor(Math.random() * pool.length)], k = hash(q.q); qF = "all"; qOpen = {}; renderQ();
-    const el = $$("#qList .q").find(x => x.dataset.i === k); if (el) { el.classList.add("pick"); el.scrollIntoView({ behavior: "smooth", block: "center" }); toast("Ответь вслух, потом открой подсказку"); }
-  });
   $("#qList").addEventListener("click", e => {
     const q = e.target.closest(".q"); if (!q) return; const i = q.dataset.i;
-    if (e.target.closest(".ready")) { S.q[i] = !S.q[i]; save(); renderQ(); if (window.FX) FX.play(S.q[i] ? "ok" : "off"); return; }
-    qOpen[i] = !q.classList.contains("open"); q.classList.toggle("open", qOpen[i]);
+    if (e.target.closest(".ready")) { S.q[i] = !S.q[i]; save(); renderQ(); return; }
+    q.classList.toggle("open");
   });
 
   /* ---------- glossary ---------- */
-  /* слова в данных идут блоками по темам; категория — это место слова в списке */
-  const WCATS = [[0, "Техника"], [8, "Силовая линия"], [16, "Гидравлика"], [26, "Двигатель"], [37, "Электрика"], [45, "Ходовая и навесное"], [51, "Обслуживание"], [57, "Допуски"], [62, "Вахта и люди"], [68, "Безопасность"]];
-  const wCat = i => { let c = 0; WCATS.forEach(([from], k) => { if (i >= from) c = k; }); return c; };
-  let wC = "all", wF = "all";
   function renderWords() {
-    const f = ($("#wSearch").value || "").toLowerCase(), on = en => !!S.words[hash(en)];
-    $("#wCats").innerHTML = [["all", "Все темы"], ...WCATS.map((c, k) => [String(k), c[1]])].map(([k, n]) => `<button data-c="${k}" class="${wC === k ? "on" : ""}">${n}</button>`).join("");
-    const n = P.glossary.filter(([, en]) => on(en)).length;
-    $("#wFlt").innerHTML = [["all", "Все", P.glossary.length], ["todo", "Учу", P.glossary.length - n], ["done", "Выучено", n]].map(([k, t, c]) => `<button data-f="${k}" class="${wF === k ? "on" : ""}">${t}<b>${c}</b></button>`).join("");
-    $("#wList").innerHTML = P.glossary.map(([ru, en], i) => ((!f || (ru + en).toLowerCase().includes(f)) && (wC === "all" || wCat(i) === +wC) && (wF === "all" || (wF === "done") === on(en))) ?
-      `<div class="w ${on(en) ? "on" : ""}" data-i="${hash(en)}"><span class="en">${en}</span><span class="ru">${ru}</span><small>${WCATS[wCat(i)][1]}</small></div>` : "").join("") || `<div class="empty">Ничего не нашлось. Попробуй другое слово или сбрось фильтры.</div>`;
-    $("#wCount").textContent = `Выучено ${n} из ${P.glossary.length}`; $("#wBar").style.width = (n / P.glossary.length * 100) + "%";
+    const f = ($("#wSearch").value || "").toLowerCase();
+    $("#wList").innerHTML = P.glossary.map(([ru, en], i) => (!f || (ru + en).toLowerCase().includes(f)) ?
+      `<div class="w ${S.words[hash(en)] ? "on" : ""}" data-i="${hash(en)}"><span class="ru">${ru}</span><span class="en">${en}</span></div>` : "").join("");
+    const n = Object.values(S.words).filter(Boolean).length;
+    $("#wCount").textContent = `Выучено ${n} из ${P.glossary.length}`;
   }
   $("#wSearch").addEventListener("input", renderWords);
-  $("#wCats").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; wC = b.dataset.c; renderWords(); });
-  $("#wFlt").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; wF = b.dataset.f; renderWords(); });
-  $("#wList").addEventListener("click", e => { const w = e.target.closest(".w"); if (!w) return; const i = w.dataset.i; S.words[i] = !S.words[i]; save(); renderWords(); if (window.FX) FX.play(S.words[i] ? "ok" : "off"); });
+  $("#wList").addEventListener("click", e => { const w = e.target.closest(".w"); if (!w) return; const i = w.dataset.i; S.words[i] = !S.words[i]; save(); renderWords(); });
 
   /* ---------- copy ---------- */
   $$(".copy").forEach(b => b.addEventListener("click", () => copy($("#" + b.dataset.copy).textContent)));
@@ -865,7 +738,6 @@
   renderFilters(); renderMonths(); updDays(); renderExp(); renderEng(); renderTests();
   renderCRM(); renderMoney(); renderDocs(); renderQ(); renderWords(); renderHero(); cbrRate(); renderWorld();
   pfSync(); pfCur = pfNew(); pfFill(); renderPf().then(pfFill);
-  try { const t0 = sessionStorage.getItem("gg-tab"); if (t0 && t0 !== "home") showTab(t0, true); } catch (e) {}
   (function motion() {
     try {
       if (!Element.prototype.animate) return;
@@ -886,5 +758,6 @@
     } catch (e) {}
   })();
 
+  window.GG = { S, P, esc, save, toast, gotoTab, monthStats, currentMonthId, renderMonths, renderHero, get PM() { return PM; } };
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
