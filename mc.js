@@ -25,7 +25,7 @@
   const aim = c => { const a = unit(...HOME), b = unit(c.lon, c.lat), m = [a[0] + b[0], a[1] + b[1], a[2] + b[2]], n = Math.hypot(...m); return [Math.atan2(m[0], m[2]) / D, Math.asin(m[1] / n) / D]; };
   function globe(cv) { if (!cv || cv._g) return; const st = cv._g = { lo: 20, la: 30, t: aim(C[sel]), drag: null, cv };
     cv.addEventListener("pointerdown", e => { st.drag = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) {} });
-    cv.addEventListener("pointermove", e => { if (!st.drag) return; st.lo -= (e.clientX - st.drag[0]) * .45; st.la = Math.max(-75, Math.min(75, st.la + (e.clientY - st.drag[1]) * .45)); st.drag = [e.clientX, e.clientY]; st.t = null; });
+    cv.addEventListener("pointermove", e => { if (!st.drag) return; st.lo -= (e.clientX - st.drag[0]) * .45; if (e.pointerType === "mouse") st.la = Math.max(-75, Math.min(75, st.la + (e.clientY - st.drag[1]) * .45)); st.drag = [e.clientX, e.clientY]; st.t = null; });
     ["pointerup", "pointercancel"].forEach(n => cv.addEventListener(n, () => st.drag = null)); globes.push(st); }
   function paint(st, now) { const cv = st.cv, dpr = Math.min(2, devicePixelRatio || 1), Wd = cv.clientWidth, H = cv.clientHeight; if (!Wd || !H) return;
     if (cv.width !== Math.round(Wd * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(Wd * dpr); cv.height = Math.round(H * dpr); }
@@ -100,7 +100,7 @@
 
   function world() { const c = C[sel], w = wd(c), m = main(), e = $("#mcWorld"); if (!e) return;
     e.innerHTML = `<section class="m-whero"><img src="${c.img}" alt="${esc(c.cap)}" style="object-position:${c.pos}"><div><div class="m-chips" role="group" aria-label="Страна">${C.map((x, i) => `<button data-mc="pick" data-i="${i}" class="${i === sel ? "on" : ""}">${x.n}</button>`).join("")}</div><h2>${c.n}</h2><p class="m-lead">${sel === m ? "Основное направление." : "Запасное направление."} ${esc(w.route || "")}</p>${sel === m ? "" : `<button class="m-sec" data-mc="main">Сделать основным</button>`}</div></section><p class="m-cred">${esc(c.cap)}</p>
-      <div class="m-figs"><figure class="m-fig"><figcaption>Путь от дома: ${kms(c)} по прямой</figcaption><div class="m-globe sm"><canvas id="mcWGlobe" aria-label="Глобус: путь от Губкина"></canvas><p>Потяни, чтобы повернуть</p></div></figure>
+      <div class="m-figs"><figure class="m-fig"><figcaption>Путь от дома: ${kms(c)} по прямой</figcaption><div class="m-globe sm"><canvas id="mcWGlobe" aria-label="Глобус: путь от Губкина"></canvas><p>Веди вбок, чтобы повернуть</p></div></figure>
       <figure class="m-fig m-visa"><figcaption>Сколько ждать рабочую визу, месяцев</figcaption>${C.map((x, i) => `<div class="m-vr${i === sel ? " on" : ""}"><b>${x.n}</b><span class="m-vt"><i style="width:${x.visa[0] * 10}%"></i>${x.visa[1] ? `<i class="tail" style="width:${(x.visa[1] - x.visa[0]) * 10}%"></i>` : ""}${x.visa[3] ? `<i class="open"></i>` : ""}</span><small>${x.visa[2]}</small></div>`).join("")}<div class="m-vax">${[0, 2, 4, 6, 8, 10].map(n => `<span>${n}</span>`).join("")}</div><p class="m-note">Оценка, не гарантия. Проверено 28 декабря 2026.</p></figure></div>`;
     for (let i = globes.length; i--;) if (!globes[i].cv.isConnected) globes.splice(i, 1); globe($("#mcWGlobe")); }
 
