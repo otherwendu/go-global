@@ -6,9 +6,9 @@
   const cfg = { snd: 1, look: "board" };
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
   const keep = () => { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} };
-  const LOOKS = { paper: ["Паспорт", "#0b2236"], board: ["Табло", "#0c0e11"], hivis: ["Цех", "#15171a"] };
+  const LOOKS = { paper: ["Navy", "#0a1020"], board: ["Графит", "#0b0d11"], hivis: ["Цех", "#0e0e0d"] };
   function setLook(l, quiet) {
-    if (!LOOKS[l]) l = "paper"; cfg.look = l; document.documentElement.dataset.look = l;
+    if (!LOOKS[l]) l = "board"; cfg.look = l; document.documentElement.dataset.look = l;
     const m = $('meta[name="theme-color"]'); if (m) m.content = LOOKS[l][1];
     document.querySelectorAll("[data-look-btn]").forEach(b => b.classList.toggle("on", b.dataset.lookBtn === l));
     if (!quiet) keep();
@@ -151,7 +151,7 @@
       for (let i = 0; i <= 48; i++) { const t = i / 48, a = Math.sin((1 - t) * om) / so, b = Math.sin(t * om) / so, lift = 1 + .22 * Math.sin(Math.PI * t); pts.push([(a * home[0] + b * to[0]) * lift, (a * home[1] + b * to[1]) * lift, (a * home[2] + b * to[2]) * lift]); }
       return { to, pts, name: ct[2] }; });
     let w = 0, h = 0, R = 0, ox = 0, oy = 0, rot = -.75, vel = .0022, tilt = .2, drag = null, on = true, t0 = performance.now(), css = {};
-    function size() { const r = g.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; g.width = w * d; g.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); R = Math.min(w * .40, h * .21, 260); ox = w * .5; oy = Math.max(R + 78, h * .27);
+    function size() { const r = g.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; g.width = w * d; g.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); R = Math.max(20, Math.min(w, h) * .36); ox = w * .5; oy = h * .5;
       const cs = getComputedStyle(document.documentElement); css = { dot: cs.getPropertyValue("--globe-dot").trim() || "#9fd3ee", arc: cs.getPropertyValue("--fx").trim() || "#ffd166", rim: cs.getPropertyValue("--globe-rim").trim() || "rgba(120,190,230,.5)" }; }
     const ct = Math.cos(tilt), st = Math.sin(tilt);
     function pr(p) { const cr = Math.cos(rot), sr = Math.sin(rot), x = p[0] * cr + p[2] * sr, z0 = -p[0] * sr + p[2] * cr, y = p[1] * ct - z0 * st, z = p[1] * st + z0 * ct; return [ox + x * R, oy - y * R, z]; }
@@ -159,7 +159,7 @@
       if (!on) return; requestAnimationFrame(frame);
       if (!drag) rot += vel; const T = (now - t0) / 1000;
       c.clearRect(0, 0, w, h);
-      const gr = c.createRadialGradient(ox - R * .3, oy - R * .35, R * .1, ox, oy, R * 1.25); gr.addColorStop(0, "rgba(120,190,235,.20)"); gr.addColorStop(.75, "rgba(60,120,170,.07)"); gr.addColorStop(1, "rgba(60,120,170,0)");
+      const gr = c.createRadialGradient(ox - R * .3, oy - R * .35, R * .1, ox, oy, R * 1.25); gr.addColorStop(0, "rgba(76,141,255,.16)"); gr.addColorStop(.75, "rgba(76,141,255,.05)"); gr.addColorStop(1, "rgba(76,141,255,0)");
       c.fillStyle = gr; c.beginPath(); c.arc(ox, oy, R * 1.25, 0, 6.283); c.fill();
       c.strokeStyle = css.rim; c.lineWidth = 1; c.globalAlpha = .7; c.beginPath(); c.arc(ox, oy, R, 0, 6.283); c.stroke(); c.globalAlpha = 1;
       c.fillStyle = css.dot;
