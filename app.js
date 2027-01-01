@@ -527,10 +527,13 @@
   const docItems = () => [...DOCS.filter(d => !S.docRm[dkey(d)]), ...S.docAdd];
   function renderDocs() {
     const list = docItems(); let ap = 0, apD = 0, tr = 0, trD = 0;
+    const W = P.docWaves || []; let curW = -1;
     $("#docList").innerHTML = list.map(d => {
       const k = dkey(d), own = !Array.isArray(d), t = own ? d : d[0], st = S.docSt[k] || {}, needA = !own && d[1], needT = !own && d[2];
       if (needA) { ap++; if (st.a) apD++; } if (needT) { tr++; if (st.t) trD++; }
-      return `<div class="doc ${S.docs[k] ? "on" : ""}" data-i="${k}"><label class="task ${S.docs[k] ? "on" : ""}"><input type="checkbox"><span class="box"></span><span class="t">${esc(t)}</span><button class="x" data-rm="${k}" aria-label="Убрать">×</button></label>
+      const w = own ? 0 : (d[4] || 0); let head = "";
+      if (W.length && w !== curW) { const first = curW === -1; curW = w; const h = w ? W[w - 1] : ["Добавлено вручную", ""]; if (h) head = `<div class="dwave" style="margin:${first ? 4 : 22}px 0 6px"><div style="font-weight:700">${esc(h[0])}</div>${h[1] ? `<p class="muted small" style="margin:4px 0 0">${esc(h[1])}</p>` : ""}</div>`; }
+      return `${head}<div class="doc ${S.docs[k] ? "on" : ""}" data-i="${k}"><label class="task ${S.docs[k] ? "on" : ""}"><input type="checkbox"><span class="box"></span><span class="t">${esc(t)}</span><button class="x" data-rm="${k}" aria-label="Убрать">×</button></label>
         ${needA || needT ? `<div class="dst">${needA ? `<button data-st="a" class="${st.a ? "on" : ""}">${st.a ? "✓ " : ""}апостиль</button>` : ""}${needT ? `<button data-st="t" class="${st.t ? "on" : ""}">${st.t ? "✓ " : ""}перевод</button>` : ""}${needA ? `<span>${esc(d[1])}</span>` : ""}</div>` : ""}</div>`;
     }).join("");
     $("#docCnt").textContent = `${list.filter(d => S.docs[dkey(d)]).length} / ${list.length}`;

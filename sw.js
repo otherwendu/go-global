@@ -1,5 +1,5 @@
-const C = "oz-plan-v20";
-const FILES = ["./", "index.html", "styles.css?v=20", "data.js?v=20", "fx.js?v=20", "app.js?v=20", "mc.css?v=20", "mc.js?v=20", "land.js?v=20", "ph-ca.jpg", "ph-au.jpg", "ph-nz.jpg", "rubik-cyr.woff2", "rubik-lat.woff2", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const C = "oz-plan-v21";
+const FILES = ["./", "index.html", "styles.css?v=21", "data.js?v=21", "fx.js?v=21", "app.js?v=21", "mc.css?v=21", "mc.js?v=21", "land.js?v=21", "ph-ca.jpg", "ph-au.jpg", "ph-nz.jpg", "rubik-cyr.woff2", "rubik-lat.woff2", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
